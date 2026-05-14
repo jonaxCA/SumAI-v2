@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <!-- Página atrás (sombra clara) -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M30,18h36a4,4 0,0 1,4 4v60a4,4 0,0 1,-4 4H30a4,4 0,0 1,-4 -4V22a4,4 0,0 1,4 -4z" />
+    <!-- Página frente -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#1E40AF" android:strokeWidth="2"
+        android:pathData="M24,26h36a4,4 0,0 1,4 4v60a4,4 0,0 1,-4 4H24a4,4 0,0 1,-4 -4V30a4,4 0,0 1,4 -4z" />
+    <!-- Líneas de texto -->
+    <path android:fillColor="#1E40AF"
+        android:pathData="M28,40h28v3H28zM28,50h28v3H28zM28,60h18v3H28zM28,70h22v3H28z" />
+</vector>
