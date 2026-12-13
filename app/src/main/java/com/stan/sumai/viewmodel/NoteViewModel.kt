@@ -13,6 +13,7 @@ import com.stan.sumai.network.Content
 import com.stan.sumai.network.GeminiRequest
 import com.stan.sumai.network.Part
 import com.stan.sumai.network.RetrofitClient
+import com.stan.sumai.network.SummaryPrompt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,11 +64,25 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Borra la nota y avisa al terminar. Quien llama navega en [onDeleted]:
+     * si saliera antes, el ViewModel se destruiría y podría cancelar el borrado.
+     */
+    fun delete(note: NoteEntity, onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { repository.delete(note) }
+            onDeleted()
+        }
+    }
+
     fun loadNoteById(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             val note = repository.getNoteById(id)
             withContext(Dispatchers.Main) {
                 _selectedNote.value = note
+                // El resumen guardado manda: al volver de editar, si el
+                // contenido cambió viene en null y no se muestra uno viejo.
+                _summary.value = note?.summary.orEmpty()
             }
         }
     }
@@ -75,9 +90,15 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
     // ── Generación de resumen con Gemini ──────────────────────────────────────
 
     fun generateSummary(note: NoteEntity) {
+        if (!RetrofitClient.hasApiKey) {
+            _errorMessage.value = "Falta la API key de Gemini. Agrega GEMINI_API_KEY " +
+                    "a local.properties y vuelve a compilar (ver README)."
+            return
+        }
         viewModelScope.launch {
+            // El resumen anterior se queda visible mientras se genera el nuevo
+            // y si la petición falla.
             _isLoading.value    = true
-            _summary.value      = ""
             _errorMessage.value = ""
 
             try {
@@ -98,6 +119,8 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
 
                     if (!text.isNullOrBlank()) {
                         _summary.value = text
+                        // Se guarda para no volver a pedirlo cada vez que se abre la nota.
+                        withContext(Dispatchers.IO) { repository.updateSummary(note.id, text) }
                     } else {
                         _errorMessage.value = "Gemini no devolvió respuesta"
                     }
@@ -121,28 +144,9 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun buildPrompt(note: NoteEntity): String {
-        val lengthHint = getLengthHint()
-        return """
-            Eres un asistente académico para estudiantes. Resume el siguiente apunte de forma clara y precisa.
-            $lengthHint
-            
-            Título: ${note.title}
-            
-            Contenido:
-            ${note.content}
-        """.trimIndent()
-    }
-
-    private fun getLengthHint(): String {
         val prefs = getApplication<Application>()
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return when (prefs.getInt(KEY_SUMMARY_LENGTH, DEFAULT_SUMMARY_LENGTH)) {
-            0 -> "Resume usando exactamente 2 puntos clave muy breves con viñetas (•). " +
-                 "Una sola oración corta por punto."
-            2 -> "Resume en un párrafo continuo de 5 a 7 oraciones, sin viñetas, " +
-                 "manteniendo cohesión y orden lógico de las ideas."
-            else -> "Resume usando exactamente 3 puntos clave con viñetas (•). " +
-                    "Cada punto debe ser una oración completa pero concisa."
-        }
+        val length = prefs.getInt(KEY_SUMMARY_LENGTH, DEFAULT_SUMMARY_LENGTH)
+        return SummaryPrompt.build(note.title, note.content, length)
     }
 }

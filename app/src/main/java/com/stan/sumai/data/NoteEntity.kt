@@ -9,5 +9,7 @@ data class NoteEntity(
     val id: Long = 0,
     val title: String,
     val content: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** Último resumen generado con Gemini; null si no hay o si el contenido cambió. */
+    val summary: String? = null
 )

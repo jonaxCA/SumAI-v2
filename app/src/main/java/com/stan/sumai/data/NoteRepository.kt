@@ -19,6 +19,10 @@ class NoteRepository(private val noteDao: NoteDao) {
         noteDao.update(note)
     }
 
+    suspend fun updateSummary(id: Long, summary: String?) {
+        noteDao.updateSummary(id, summary)
+    }
+
     suspend fun delete(note: NoteEntity) {
         noteDao.delete(note)
     }

@@ -2,13 +2,15 @@ package com.stan.sumai.network
 
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
-import retrofit2.http.Query
 
 interface GeminiApiService {
+    // La key va en el encabezado x-goog-api-key y no en la URL,
+    // para que no quede en logs de URLs ni en proxies.
     @POST("models/gemini-2.5-flash:generateContent")
     suspend fun generateContent(
         @Body request: GeminiRequest,
-        @Query("key") apiKey: String = RetrofitClient.API_KEY
+        @Header("x-goog-api-key") apiKey: String = RetrofitClient.API_KEY
     ): Response<GeminiResponse>
 }

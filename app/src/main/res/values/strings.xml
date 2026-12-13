@@ -74,6 +74,11 @@
     <string name="discard_message">Los cambios no guardados se perderán.</string>
     <string name="discard_confirm">Descartar</string>
 
+    <string name="action_delete">Eliminar</string>
+    <string name="delete_title">¿Eliminar apunte?</string>
+    <string name="delete_message">Se eliminarán «%1$s» y su resumen. Esta acción no se puede deshacer.</string>
+    <string name="note_deleted">Apunte eliminado</string>
+
     <string name="action_back">Volver</string>
     <string name="action_clear_search">Limpiar búsqueda</string>
     <string name="search_initial_title">¿Qué estás buscando?</string>

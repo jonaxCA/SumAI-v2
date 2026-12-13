@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.stan.sumai.BuildConfig
 import com.stan.sumai.R
 import com.stan.sumai.databinding.FragmentSettingsBinding
 
@@ -32,6 +33,13 @@ class SettingsFragment : Fragment() {
     companion object {
         const val KEY_FONT_SIZE       = "font_size"        // 0=peq, 1=med, 2=grande
         const val KEY_SUMMARY_LENGTH  = "summary_length"   // 0=corto, 1=med, 2=largo
+
+        /** Factor que DetailNoteFragment aplica al texto del apunte y del resumen. */
+        fun fontScale(index: Int): Float = when (index) {
+            0    -> 0.87f
+            2    -> 1.2f
+            else -> 1f
+        }
     }
 
     override fun onCreateView(
@@ -64,8 +72,7 @@ class SettingsFragment : Fragment() {
         binding.tvFontSizeValue.text      = getString(fontSizeLabels()[fontSize])
         binding.tvSummaryLengthValue.text = getString(summaryLengthLabels()[sumLen])
 
-        // Versión: idealmente desde BuildConfig.VERSION_NAME
-        binding.tvVersionValue.text = "1.0.0"
+        binding.tvVersionValue.text = BuildConfig.VERSION_NAME
     }
 
     // ── Click listeners de cada fila ──────────────────────────────────────────
