@@ -18,6 +18,9 @@ cardview           = "1.0.0"
 ksp = "2.1.0-1.0.29"
 robolectric        = "4.16"
 androidxTestCore   = "1.7.0"
+mlkitTextRecognition = "19.0.2"
+mlkitDocumentScanner = "16.0.0"
+work               = "2.12.0"
 
 [libraries]
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
@@ -44,6 +47,11 @@ okhttp-logging                 = { module = "com.squareup.okhttp3:logging-interc
 kotlinx-coroutines-android     = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 robolectric                    = { module = "org.robolectric:robolectric",               version.ref = "robolectric" }
 androidx-test-core             = { module = "androidx.test:core-ktx",                    version.ref = "androidxTestCore" }
+# Variante de Play services: el modelo no va en el APK (ahorra ~11 MB por arquitectura);
+# Play services lo descarga al instalar la app (ver meta-data en AndroidManifest.xml).
+mlkit-text-recognition         = { module = "com.google.android.gms:play-services-mlkit-text-recognition", version.ref = "mlkitTextRecognition" }
+mlkit-document-scanner         = { module = "com.google.android.gms:play-services-mlkit-document-scanner", version.ref = "mlkitDocumentScanner" }
+androidx-work-runtime          = { module = "androidx.work:work-runtime-ktx",            version.ref = "work" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

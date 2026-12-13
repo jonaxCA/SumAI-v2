@@ -2,13 +2,30 @@
 
 [![Android CI](https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml/badge.svg)](https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml)
 
-App de Android para estudiantes: guardas tus apuntes y generas un resumen con IA (Google Gemini) en el
-largo que prefieras. Los apuntes viven en el teléfono; el texto solo sale a Gemini cuando pides un
-resumen.
+App de Android para estudiantes: escribes o **escaneas** tus apuntes, impresos o a mano, y generas un
+resumen con IA (Google Gemini) en el largo que prefieras. Los apuntes viven en el teléfono; el texto
+solo sale a Gemini cuando pides un resumen, y las imágenes solo cuando hace falta leer letra a mano.
 
 ## Funciones
 
 - Crear, editar, buscar y eliminar apuntes.
+- **Escanear apuntes (OCR):** una o varias páginas por escaneo con el escáner de documentos de ML Kit
+  (recorte, perspectiva e importación desde la galería). Cada escaneo crea una nota y se puede
+  encolar varios: el texto se reconoce en segundo plano con WorkManager, aunque cierres la app.
+- **OCR híbrido**, elegido al escanear:
+
+  | Modo | Motor | ¿Sale la imagen del teléfono? |
+  |---|---|---|
+  | Automático (por omisión) | ML Kit; Gemini solo en las páginas que ML Kit no lee bien | Solo esas páginas |
+  | Impreso | ML Kit Text Recognition (en el teléfono, vía Google Play services) | No |
+  | A mano | Gemini 2.5 Flash multimodal | Sí |
+
+  En automático, una página pasa a Gemini si ML Kit reconoce menos de 15 letras o dígitos o si su
+  confianza media es menor a 0.6 (`OcrDecision`). Si Gemini no responde, se conserva el texto de ML
+  Kit y la nota lo avisa.
+- Las páginas escaneadas se guardan con la nota: el detalle muestra las miniaturas, con qué motor se
+  leyó cada una, y la imagen en grande para comparar y corregir. También permite volver a leer el
+  escaneo con otro modo.
 - Resumen con **Gemini 2.5 Flash** en tres largos: corto (2 viñetas), medio (3 viñetas) o largo
   (un párrafo).
 - El resumen se guarda con la nota: no se vuelve a pedir al abrirla y la lista marca las notas que
@@ -24,18 +41,27 @@ resumen.
 | UI | Fragments + ViewBinding, Material Components, Navigation (Safe Args) |
 | Arquitectura | MVVM: `NoteViewModel` → `NoteRepository` → `NoteDao` |
 | Persistencia | Room 2.7 (SQLite) con esquema exportado y migraciones probadas |
-| Red | Retrofit 3 + Gson → API REST de Gemini |
+| Red | Retrofit 3 + Gson → API REST de Gemini (texto e imágenes) |
+| OCR | ML Kit Document Scanner 16.0 + Text Recognition 19.0 (latino), ambos vía Google Play services: el modelo no va en el APK |
+| Segundo plano | WorkManager 2.12 con reintentos y espera creciente |
 | Pruebas | JUnit 4 + Robolectric (Room en la JVM, sin emulador) |
-| CI | GitHub Actions: compila, corre pruebas y lint en cada push y PR |
+| CI | GitHub Actions: compila, corre pruebas y lint en cada PR y push a `master` |
 
 ```
 app/src/main/java/com/stan/sumai/
-├── data/        NoteEntity, NoteDao, AppDatabase (migraciones), NoteRepository
+├── data/        NoteEntity, NotePageEntity, DAOs, AppDatabase (migraciones), NoteRepository, ScanStorage
 ├── network/     GeminiApiService, RetrofitClient, SummaryPrompt (arma el prompt)
-├── viewmodel/   NoteViewModel (estado de notas y del resumen)
+├── ocr/         OcrDecision (reglas del modo automático), MlKitRecognizer, GeminiRecognizer,
+│                OcrProcessor (lee las páginas de una nota) y OcrWorker (WorkManager)
+├── viewmodel/   NoteViewModel (notas, resumen y escaneos)
 └── ui/          Fragments de lista, detalle, crear, editar, búsqueda, ajustes y onboarding
 app/schemas/     Esquema JSON de cada versión de la base (va en git)
 ```
+
+Flujo de un escaneo: `ListNotesFragment` abre el escáner → `NoteViewModel.startScan` copia las
+imágenes a `files/scans/<id>/` y crea la nota en estado `PENDING` → `OcrWorker` ejecuta
+`OcrProcessor`, que guarda el texto por página y al final arma el contenido → el detalle observa la
+nota en Room y se actualiza solo.
 
 ## Cómo correrla
 
@@ -50,8 +76,12 @@ Requisitos: Android Studio reciente (AGP 9.1, Gradle 9.3) y JDK 21.
    ```
 
    También se puede pasar como variable de entorno `GEMINI_API_KEY`. Sin key, la app compila y
-   funciona igual; solo muestra un aviso al pedir un resumen.
+   funciona igual: avisa al pedir un resumen, el escaneo automático usa solo ML Kit y el modo «a
+   mano» no está disponible.
 4. Ejecuta la configuración `app` en un emulador o un teléfono (Android 7.0, API 24, o superior).
+   El escáner y el OCR necesitan Google Play services: en el emulador, usa una imagen con Play
+   Store. Play services descarga el modelo de OCR al instalar la app; si el primer escaneo llega
+   antes, la nota espera y se reintenta sola.
 
 > **Sobre la key:** queda dentro del APK compilado, así que sirve para desarrollo y demos, no para
 > publicar la app. Para producción, la llamada a Gemini debería pasar por un backend propio (por
@@ -67,8 +97,12 @@ Requisitos: Android Studio reciente (AGP 9.1, Gradle 9.3) y JDK 21.
 | Prueba | Qué cubre |
 |---|---|
 | `SummaryPromptTest` | El prompt para cada longitud y que el contenido del apunte llegue intacto. |
+| `GeminiRequestTest` | El JSON de texto e imágenes (`inlineData`) que se manda a Gemini y la limpieza de su respuesta. |
 | `NoteDaoTest` | Insertar, actualizar, guardar el resumen y borrar notas. |
-| `MigrationTest` | Una base de la versión 1 sube a la 2 sin perder notas. Room valida el esquema contra `app/schemas/`. |
+| `NoteRepositoryTest` | Crear un escaneo con sus páginas, borrarlo con sus imágenes y no dejar notas a medias si falla la copia. |
+| `OcrDecisionTest` | Cuándo el modo automático pasa a Gemini y cómo se une el texto de varias páginas. |
+| `OcrProcessorTest` | Qué motor usa cada modo, qué pasa si Gemini falla o no hay key, y que un reintento no repita páginas. |
+| `MigrationTest` | Bases de las versiones 1 y 2 suben a la actual sin perder notas. Room valida el esquema contra `app/schemas/`. |
 
 ## Base de datos y migraciones
 
@@ -76,6 +110,7 @@ Requisitos: Android Studio reciente (AGP 9.1, Gradle 9.3) y JDK 21.
 |---|---|
 | 1 | Notas con título, contenido y fecha. |
 | 2 | Columna `summary` para guardar el último resumen. |
+| 3 | Escaneo: `ocrStatus` y `ocrError` en notas y tabla `note_pages` (imagen, texto y motor por página, borrado en cascada). |
 
 Para cambiar el esquema: sube `version` en `AppDatabase`, agrega la `Migration` a `ALL_MIGRATIONS`,
 compila para que Room genere el nuevo JSON en `app/schemas/` y agrega el caso a `MigrationTest`. La
@@ -83,9 +118,9 @@ app no usa `fallbackToDestructiveMigration`, que borraría los apuntes del usuar
 
 ## Roadmap
 
-- **Captura por cámara (OCR):** escaneo de una o varias páginas con ML Kit Document Scanner. El texto
-  impreso se reconoce en el teléfono y la letra a mano con Gemini multimodal. Los lotes se procesan en
-  segundo plano con WorkManager.
+- ~~**Captura por cámara (OCR)**~~ — hecho en la fase 1 (ver Funciones).
+- **Ajustar el modo automático** con apuntes reales: los umbrales de `OcrDecision` son un punto de
+  partida.
 - **Estudio:** flashcards con repaso espaciado y quiz generados a partir de los apuntes.
 - **Preguntas sobre tus apuntes:** búsqueda semántica con embeddings y respuestas que citan la nota de
   origen.

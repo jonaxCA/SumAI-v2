@@ -52,14 +52,55 @@ class MigrationTest {
         }
     }
 
-    @Test
-    fun `migrar de 1 a 2 conserva las notas`() = runBlocking {
-        createVersion1Database()
+    private fun createVersion2Database() {
+        // Sentencia tomada de app/schemas/com.stan.sumai.data.AppDatabase/2.json
+        val file = context.getDatabasePath(dbName).apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `notes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`title` TEXT NOT NULL, `content` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `summary` TEXT)"
+            )
+            db.execSQL(
+                "INSERT INTO notes (id, title, content, createdAt, summary) " +
+                    "VALUES (3, 'Ósmosis', 'El agua pasa por una membrana semipermeable.', 99, '• Agua y membrana')"
+            )
+            db.version = 2
+        }
+    }
 
-        val db = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
+    private fun openCurrentVersion(): AppDatabase =
+        Room.databaseBuilder(context, AppDatabase::class.java, dbName)
             .addMigrations(*AppDatabase.ALL_MIGRATIONS)
             .allowMainThreadQueries()
             .build()
+
+    @Test
+    fun `migrar de 2 a 3 conserva notas y resumenes y crea la tabla de paginas`() = runBlocking {
+        createVersion2Database()
+
+        val db = openCurrentVersion()
+        try {
+            val note = db.noteDao().getNoteById(3)!!
+            assertEquals("Ósmosis", note.title)
+            assertEquals("• Agua y membrana", note.summary)
+            assertNull(note.ocrStatus)
+            assertNull(note.ocrError)
+
+            // La tabla nueva funciona, con su llave foránea en cascada.
+            db.notePageDao().insertAll(listOf(NotePageEntity(noteId = 3, pageIndex = 0, imagePath = "/x.jpg")))
+            assertEquals(1, db.notePageDao().getPages(3).size)
+            db.noteDao().delete(note)
+            assertEquals(0, db.notePageDao().getPages(3).size)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun `migrar de 1 a la version actual conserva las notas`() = runBlocking {
+        createVersion1Database()
+
+        val db = openCurrentVersion()
 
         try {
             val note = db.noteDao().getNoteById(7)!!

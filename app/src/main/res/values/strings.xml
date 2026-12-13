@@ -92,4 +92,29 @@
         <item quantity="other">%d resultados</item>
     </plurals>
 
+    <string name="privacy_message">SumAI guarda tus apuntes y las páginas escaneadas localmente en tu dispositivo. El texto de un apunte se envía a Google Gemini solo cuando pides un resumen. Las imágenes escaneadas se envían a Gemini solo en el modo «a mano», o en el modo automático cuando el teléfono no logra leer la página; en el modo «impreso» nunca salen del dispositivo. Todo envío se rige por los términos de uso de Google.</string>
+
+    <!-- Escaneo y OCR -->
+    <string name="action_scan">Escanear</string>
+    <string name="scan_unavailable">No se pudo abrir el escáner: %1$s</string>
+    <string name="scan_queued">Escaneo agregado. El texto aparecerá en cuanto se lea.</string>
+    <string name="scan_failed">No se pudo guardar el escaneo: %1$s</string>
+    <string name="ocr_mode_title">¿Cómo leo el texto?</string>
+    <string name="ocr_mode_auto">Automático: lee en el teléfono y usa Gemini si no entiende la letra</string>
+    <string name="ocr_mode_printed">Impreso: solo en el teléfono, las imágenes no salen del dispositivo</string>
+    <string name="ocr_mode_handwritten">A mano: envía las imágenes a Google Gemini</string>
+    <string name="ocr_mode_auto_no_key">\n(sin API key de Gemini: solo el teléfono)</string>
+    <string name="ocr_mode_handwritten_no_key">\n(requiere API key de Gemini)</string>
+    <string name="action_read">Leer</string>
+    <string name="action_reread">Volver a leer escaneo</string>
+    <string name="ocr_processing">Reconociendo texto…</string>
+    <string name="ocr_error_preview">No se pudo leer el escaneo</string>
+    <string name="ocr_error_title">No se pudo leer el escaneo</string>
+    <string name="ocr_pages_title">Páginas escaneadas (%1$d)</string>
+    <string name="ocr_page_label">Pág. %1$d · %2$s</string>
+    <string name="ocr_engine_mlkit">teléfono</string>
+    <string name="ocr_engine_gemini">Gemini</string>
+    <string name="ocr_engine_pending">pendiente</string>
+    <string name="ocr_page_description">Página escaneada %1$d</string>
+
 </resources>

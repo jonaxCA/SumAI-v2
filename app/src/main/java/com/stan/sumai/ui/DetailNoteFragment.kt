@@ -8,14 +8,17 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.stan.sumai.R
 import com.stan.sumai.data.NoteEntity
+import com.stan.sumai.data.OcrStatus
 import com.stan.sumai.databinding.FragmentDetailNoteBinding
 import com.stan.sumai.viewmodel.NoteViewModel
 import java.text.SimpleDateFormat
@@ -55,16 +58,84 @@ class DetailNoteFragment : Fragment() {
 
         setupToolbar()
         setupSummaryActions()
+        setupPages(noteId)
         applyFontScale()
 
-        viewModel.loadNoteById(noteId)
-        viewModel.selectedNote.observe(viewLifecycleOwner) { note ->
-            note ?: return@observe
+        // Observa la nota en Room: el detalle se actualiza solo cuando el
+        // OCR termina en segundo plano o cuando se guarda un resumen.
+        viewModel.observeNote(noteId).observe(viewLifecycleOwner) { note ->
+            note ?: return@observe  // borrada
             currentNote = note
             renderNote(note)
+            viewModel.showSavedSummary(note)
         }
 
+        binding.btnReread.setOnClickListener { currentNote?.let { askReread(it) } }
+
         observeSummaryState()
+    }
+
+    private fun setupPages(noteId: Long) {
+        val pageAdapter = ScanPageAdapter { page -> showPage(page.imagePath, page.pageIndex + 1) }
+        binding.recyclerPages.apply {
+            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            adapter = pageAdapter
+        }
+        viewModel.observePages(noteId).observe(viewLifecycleOwner) { pages ->
+            val hasPages = pages.isNotEmpty()
+            binding.tvPagesTitle.visibility  = if (hasPages) View.VISIBLE else View.GONE
+            binding.recyclerPages.visibility = if (hasPages) View.VISIBLE else View.GONE
+            binding.tvPagesTitle.text = getString(R.string.ocr_pages_title, pages.size)
+            pageAdapter.submitList(pages)
+        }
+    }
+
+    /** Muestra una página en grande para comparar con el texto reconocido. */
+    private fun showPage(path: String, number: Int) {
+        val maxSide = resources.displayMetrics.run { maxOf(widthPixels, heightPixels) }
+        val image = ImageView(requireContext()).apply {
+            adjustViewBounds = true
+            contentDescription = getString(R.string.ocr_page_description, number)
+            setImageBitmap(ScanPageAdapter.decodeSampled(path, maxSide))
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setView(image)
+            .setPositiveButton(R.string.action_close, null)
+            .show()
+    }
+
+    private fun askReread(note: NoteEntity) {
+        showOcrModeDialog(requireContext()) { mode -> viewModel.rereadScan(note.id, mode) }
+    }
+
+    /** Banner de OCR: procesando, error o aviso de que Gemini no estuvo disponible. */
+    private fun renderOcrState(note: NoteEntity) {
+        val status = note.ocrStatus
+        val message = when {
+            status == null -> null
+            note.isProcessingOcr -> listOfNotNull(getString(R.string.ocr_processing), note.ocrError)
+                .joinToString("\n")
+            status == OcrStatus.ERROR -> getString(R.string.ocr_error_title) + "\n" + note.ocrError.orEmpty()
+            else -> note.ocrError  // DONE: solo si hay aviso
+        }
+        binding.ocrBanner.visibility   = if (message == null) View.GONE else View.VISIBLE
+        binding.tvOcrStatus.text       = message.orEmpty()
+        binding.progressOcr.visibility = if (note.isProcessingOcr) View.VISIBLE else View.GONE
+        binding.btnReread.visibility   = if (note.isProcessingOcr) View.GONE else View.VISIBLE
+
+        val menu = binding.toolbar.menu
+        menu.findItem(R.id.action_reread)?.isVisible = status != null && !note.isProcessingOcr
+        // Mientras se lee, el texto todavía no existe: ni editar ni resumir.
+        menu.findItem(R.id.action_edit)?.isEnabled = !note.isProcessingOcr
+        updateSummarizeEnabled()
+    }
+
+    private fun updateSummarizeEnabled() {
+        val note = currentNote
+        val ready = note != null && !note.isProcessingOcr && note.content.isNotBlank()
+        val loading = viewModel.isLoading.value == true
+        binding.btnSummarize.isEnabled  = ready && !loading
+        binding.btnRegenerate.isEnabled = ready && !loading
     }
 
     private fun setupToolbar() {
@@ -84,6 +155,10 @@ class DetailNoteFragment : Fragment() {
                 }
                 R.id.action_delete -> {
                     currentNote?.let { confirmDelete(it) }
+                    true
+                }
+                R.id.action_reread -> {
+                    currentNote?.let { askReread(it) }
                     true
                 }
                 else -> false
@@ -124,6 +199,7 @@ class DetailNoteFragment : Fragment() {
         binding.btnSummarize.setOnClickListener {
             viewModel.generateSummary(note)
         }
+        renderOcrState(note)
     }
 
     private fun setupSummaryActions() {
@@ -144,8 +220,7 @@ class DetailNoteFragment : Fragment() {
     private fun observeSummaryState() {
         viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
             binding.progressSummary.visibility = if (loading) View.VISIBLE else View.GONE
-            binding.btnSummarize.isEnabled  = !loading
-            binding.btnRegenerate.isEnabled = !loading
+            updateSummarizeEnabled()
             if (loading) {
                 binding.tvError.visibility = View.GONE
             }

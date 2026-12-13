@@ -6,7 +6,9 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.stan.sumai.R
 import com.stan.sumai.data.NoteEntity
+import com.stan.sumai.data.OcrStatus
 import com.stan.sumai.databinding.ItemNoteBinding
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -36,7 +38,12 @@ class NoteAdapter(
 
         fun bind(note: NoteEntity) {
             binding.tvTitle.text          = note.title
-            binding.tvContentPreview.text = note.content
+            val context = binding.root.context
+            binding.tvContentPreview.text = when {
+                note.isProcessingOcr                  -> context.getString(R.string.ocr_processing)
+                note.ocrStatus == OcrStatus.ERROR     -> context.getString(R.string.ocr_error_preview)
+                else                                  -> note.content
+            }
             binding.tvDate.text           = dateFormat.format(Date(note.createdAt))
 
             // Se asigna en cada bind (visible u oculto) para evitar fugas al reciclar.

@@ -21,8 +21,20 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id LIMIT 1")
     suspend fun getNoteById(id: Long): NoteEntity?
 
+    /** Versión observable: el detalle se actualiza solo cuando termina el OCR. */
+    @Query("SELECT * FROM notes WHERE id = :id LIMIT 1")
+    fun observeNote(id: Long): LiveData<NoteEntity?>
+
+    /** Devuelve el id de la fila nueva (o -1 si se ignoró por conflicto). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(note: NoteEntity)
+    suspend fun insert(note: NoteEntity): Long
+
+    @Query("UPDATE notes SET ocrStatus = :status, ocrError = :error WHERE id = :id")
+    suspend fun updateOcrStatus(id: Long, status: String, error: String?)
+
+    /** Cierra el OCR: guarda el texto de todas las páginas y el estado final. */
+    @Query("UPDATE notes SET content = :content, ocrStatus = :status, ocrError = :error WHERE id = :id")
+    suspend fun finishOcr(id: Long, content: String, status: String, error: String?)
 
     /**
      * Actualiza una nota existente. Room identifica la fila por su @PrimaryKey,

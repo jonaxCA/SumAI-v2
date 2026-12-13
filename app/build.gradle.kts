@@ -94,4 +94,9 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.cardview)
+
+    // Escaneo y OCR (fase 1)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.document.scanner)
+    implementation(libs.androidx.work.runtime)
 }
