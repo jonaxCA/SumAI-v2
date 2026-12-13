@@ -39,9 +39,9 @@ class NoteAdapter(
             binding.tvContentPreview.text = note.content
             binding.tvDate.text           = dateFormat.format(Date(note.createdAt))
 
-            // Reseteo explícito del badge en cada bind para evitar fugas al reciclar.
-            // Por ahora siempre oculto; se activará cuando NoteEntity guarde el resumen.
-            binding.badgeSummary.visibility = View.GONE
+            // Se asigna en cada bind (visible u oculto) para evitar fugas al reciclar.
+            binding.badgeSummary.visibility =
+                if (note.summary.isNullOrBlank()) View.GONE else View.VISIBLE
 
             binding.root.setOnClickListener { onClick(note) }
         }

@@ -127,7 +127,13 @@ class EditNoteFragment : Fragment() {
 
         // copy() preserva id, createdAt y cualquier otro campo futuro.
         // Si construyéramos NoteEntity(...) manualmente, perderíamos createdAt.
-        val updated = original.copy(title = title, content = content)
+        // El resumen se conserva si solo cambió el título; si cambió el
+        // contenido ya no corresponde y se borra para no mostrar uno viejo.
+        val updated = original.copy(
+            title   = title,
+            content = content,
+            summary = if (content == original.content) original.summary else null
+        )
         viewModel.update(updated)
         findNavController().popBackStack()
     }

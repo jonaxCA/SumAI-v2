@@ -31,6 +31,10 @@ interface NoteDao {
     @Update
     suspend fun update(note: NoteEntity)
 
+    /** Guarda solo el resumen, sin pisar título o contenido editados en paralelo. */
+    @Query("UPDATE notes SET summary = :summary WHERE id = :id")
+    suspend fun updateSummary(id: Long, summary: String?)
+
     @Delete
     suspend fun delete(note: NoteEntity)
 
