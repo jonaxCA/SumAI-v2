@@ -68,6 +68,54 @@ class MigrationTest {
         }
     }
 
+    private fun createVersion3Database() {
+        // Sentencias tomadas de app/schemas/com.stan.sumai.data.AppDatabase/3.json
+        val file = context.getDatabasePath(dbName).apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `notes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`title` TEXT NOT NULL, `content` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                    "`summary` TEXT, `ocrStatus` TEXT, `ocrError` TEXT)"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `note_pages` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`noteId` INTEGER NOT NULL, `pageIndex` INTEGER NOT NULL, `imagePath` TEXT NOT NULL, " +
+                    "`text` TEXT, `engine` TEXT, `confidence` REAL, FOREIGN KEY(`noteId`) REFERENCES `notes`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE )"
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_note_pages_noteId` ON `note_pages` (`noteId`)")
+            db.execSQL(
+                "INSERT INTO notes (id, title, content, createdAt, summary, ocrStatus) " +
+                    "VALUES (5, 'Mitosis', 'División celular en cuatro fases.', 50, '• Fases', 'DONE')"
+            )
+            db.execSQL("INSERT INTO note_pages (noteId, pageIndex, imagePath, text) VALUES (5, 0, '/p.jpg', 'texto')")
+            db.version = 3
+        }
+    }
+
+    @Test
+    fun `migrar de 3 a 4 conserva notas y paginas y crea tarjetas y resultados`() = runBlocking {
+        createVersion3Database()
+
+        val db = openCurrentVersion()
+        try {
+            val note = db.noteDao().getNoteById(5)!!
+            assertEquals("Mitosis", note.title)
+            assertEquals("DONE", note.ocrStatus)
+            assertEquals(1, db.notePageDao().getPages(5).size)
+
+            // Las tablas nuevas funcionan y se borran en cascada con la nota.
+            val study = db.studyDao()
+            study.insertCards(listOf(FlashcardEntity(noteId = 5, front = "¿Fases?", back = "Cuatro")))
+            study.insertQuizResult(QuizResultEntity(noteId = 5, correct = 4, total = 5))
+            assertEquals(1, study.cardsForNote(5).size)
+            db.noteDao().delete(note)
+            assertEquals(0, study.cardsForNote(5).size)
+        } finally {
+            db.close()
+        }
+    }
+
     private fun openCurrentVersion(): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, dbName)
             .addMigrations(*AppDatabase.ALL_MIGRATIONS)

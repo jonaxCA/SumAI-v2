@@ -75,7 +75,9 @@ import com.stan.sumai.data.NotePageEntity
 import com.stan.sumai.data.OcrStatus
 import com.stan.sumai.ui.components.OcrModeDialog
 import com.stan.sumai.ui.components.StatusChip
+import com.stan.sumai.ui.study.StudySection
 import com.stan.sumai.viewmodel.NoteViewModel
+import com.stan.sumai.viewmodel.StudyViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -88,8 +90,12 @@ private val detailDate = SimpleDateFormat("d 'de' MMMM, HH:mm", Locale.forLangua
 fun NoteDetailScreen(
     noteId: Long,
     viewModel: NoteViewModel,
+    studyViewModel: StudyViewModel,
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onReview: () -> Unit,
+    onCards: () -> Unit,
+    onQuiz: () -> Unit,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -214,6 +220,20 @@ fun NoteDetailScreen(
                 onCopy = {
                     copyToClipboard(context, summary)
                     scope.launch { snackbar.showSnackbar(resources.getString(R.string.copied_to_clipboard)) }
+                },
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+
+            Spacer(Modifier.height(16.dp))
+            StudySection(
+                noteId = noteId,
+                viewModel = studyViewModel,
+                enabled = !current.isProcessingOcr && current.content.isNotBlank(),
+                onReview = onReview,
+                onCards = onCards,
+                onQuiz = onQuiz,
+                onCardsAdded = { added ->
+                    scope.launch { snackbar.showSnackbar(resources.getQuantityString(R.plurals.cards_added, added, added)) }
                 },
                 modifier = Modifier.padding(horizontal = 20.dp)
             )

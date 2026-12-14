@@ -21,7 +21,11 @@ import com.stan.sumai.ui.notes.NotesListScreen
 import com.stan.sumai.ui.onboarding.OnboardingScreen
 import com.stan.sumai.ui.search.SearchScreen
 import com.stan.sumai.ui.settings.SettingsScreen
+import com.stan.sumai.ui.study.CardsScreen
+import com.stan.sumai.ui.study.QuizScreen
+import com.stan.sumai.ui.study.ReviewScreen
 import com.stan.sumai.viewmodel.NoteViewModel
+import com.stan.sumai.viewmodel.StudyViewModel
 
 private object Routes {
     const val ONBOARDING = "onboarding"
@@ -30,8 +34,15 @@ private object Routes {
     const val SETTINGS = "settings"
     const val DETAIL = "detail/{noteId}"
     const val EDITOR = "editor?noteId={noteId}"
+    const val CARDS = "cards/{noteId}"
+    const val REVIEW = "review?noteId={noteId}"
+    const val QUIZ = "quiz/{noteId}"
     fun detail(id: Long) = "detail/$id"
     fun editor(id: Long? = null) = if (id == null) "editor" else "editor?noteId=$id"
+    fun cards(id: Long) = "cards/$id"
+    /** Sin [id]: repaso de hoy de todos los apuntes. */
+    fun review(id: Long? = null) = if (id == null) "review" else "review?noteId=$id"
+    fun quiz(id: Long) = "quiz/$id"
 }
 
 private const val DURATION = 320
@@ -63,10 +74,12 @@ fun SumAINavHost() {
         composable(Routes.LIST) {
             NotesListScreen(
                 viewModel = viewModel<NoteViewModel>(),
+                studyViewModel = viewModel<StudyViewModel>(),
                 onOpenNote = { nav.navigate(Routes.detail(it)) },
                 onNewNote = { nav.navigate(Routes.editor()) },
                 onSearch = { nav.navigate(Routes.SEARCH) },
                 onSettings = { nav.navigate(Routes.SETTINGS) },
+                onReviewToday = { nav.navigate(Routes.review()) },
             )
         }
         composable(Routes.SEARCH) {
@@ -84,9 +97,28 @@ fun SumAINavHost() {
             NoteDetailScreen(
                 noteId = id,
                 viewModel = viewModel<NoteViewModel>(),
+                studyViewModel = viewModel<StudyViewModel>(),
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate(Routes.editor(it)) },
+                onReview = { nav.navigate(Routes.review(id)) },
+                onCards = { nav.navigate(Routes.cards(id)) },
+                onQuiz = { nav.navigate(Routes.quiz(id)) },
             )
+        }
+        composable(Routes.CARDS, arguments = listOf(navArgument("noteId") { type = NavType.LongType })) { entry ->
+            val id = entry.arguments?.getLong("noteId") ?: return@composable
+            CardsScreen(noteId = id, viewModel = viewModel<StudyViewModel>(), onBack = { nav.popBackStack() })
+        }
+        composable(
+            Routes.REVIEW,
+            arguments = listOf(navArgument("noteId") { type = NavType.LongType; defaultValue = -1L })
+        ) { entry ->
+            val id = entry.arguments?.getLong("noteId")?.takeIf { it > 0 }
+            ReviewScreen(noteId = id, viewModel = viewModel<StudyViewModel>(), onBack = { nav.popBackStack() })
+        }
+        composable(Routes.QUIZ, arguments = listOf(navArgument("noteId") { type = NavType.LongType })) { entry ->
+            val id = entry.arguments?.getLong("noteId") ?: return@composable
+            QuizScreen(noteId = id, viewModel = viewModel<StudyViewModel>(), onBack = { nav.popBackStack() })
         }
         composable(
             Routes.EDITOR,

@@ -13,14 +13,16 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  *   2 — columna `summary` para guardar el último resumen generado.
  *   3 — escaneo con OCR: columnas `ocrStatus` y `ocrError` en notes y
  *       tabla `note_pages` con las imágenes y el texto de cada página.
+ *   4 — estudio: tablas `flashcards` (tarjetas con estado SM-2) y
+ *       `quiz_results` (puntajes de quiz por apunte).
  *
  * Cada cambio de versión necesita su Migration y su prueba en
  * MigrationTest. No se usa fallbackToDestructiveMigration: borraría
  * los apuntes del usuario al actualizar la app.
  */
 @Database(
-    entities  = [NoteEntity::class, NotePageEntity::class],
-    version   = 3,
+    entities  = [NoteEntity::class, NotePageEntity::class, FlashcardEntity::class, QuizResultEntity::class],
+    version   = 4,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -28,6 +30,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 
     abstract fun notePageDao(): NotePageDao
+
+    abstract fun studyDao(): StudyDao
 
     companion object {
 
@@ -59,7 +63,30 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        // Sentencias copiadas de app/schemas/.../4.json.
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `flashcards` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `noteId` INTEGER NOT NULL, " +
+                        "`front` TEXT NOT NULL, `back` TEXT NOT NULL, `easeFactor` REAL NOT NULL, " +
+                        "`intervalDays` INTEGER NOT NULL, `repetitions` INTEGER NOT NULL, " +
+                        "`dueAt` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`noteId`) REFERENCES `notes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_noteId` ON `flashcards` (`noteId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_dueAt` ON `flashcards` (`dueAt`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `quiz_results` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `noteId` INTEGER NOT NULL, " +
+                        "`correct` INTEGER NOT NULL, `total` INTEGER NOT NULL, `takenAt` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`noteId`) REFERENCES `notes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_quiz_results_noteId` ON `quiz_results` (`noteId`)")
+            }
+        }
+
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 
         @Volatile
         private var INSTANCE: AppDatabase? = null
