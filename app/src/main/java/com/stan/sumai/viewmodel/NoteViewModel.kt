@@ -2,21 +2,29 @@ package com.stan.sumai.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.stan.sumai.data.AppDatabase
 import com.stan.sumai.data.NoteEntity
+import com.stan.sumai.data.NotePageEntity
 import com.stan.sumai.data.NoteRepository
+import com.stan.sumai.data.ScanStorage
 import com.stan.sumai.network.Content
 import com.stan.sumai.network.GeminiRequest
 import com.stan.sumai.network.Part
 import com.stan.sumai.network.RetrofitClient
 import com.stan.sumai.network.SummaryPrompt
+import com.stan.sumai.ocr.OcrMode
+import com.stan.sumai.ocr.OcrWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class NoteViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -26,8 +34,11 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         private const val DEFAULT_SUMMARY_LENGTH = 1
     }
 
+    private val database = AppDatabase.getInstance(application)
+    private val scanStorage = ScanStorage(application)
+
     private val repository: NoteRepository = NoteRepository(
-        AppDatabase.getInstance(application).noteDao()
+        database.noteDao(), database.notePageDao(), scanStorage
     )
 
     val allNotes: LiveData<List<NoteEntity>> = repository.allNotes
@@ -70,8 +81,51 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun delete(note: NoteEntity, onDeleted: () -> Unit) {
         viewModelScope.launch {
+            OcrWorker.cancel(getApplication(), note.id)
             withContext(Dispatchers.IO) { repository.delete(note) }
             onDeleted()
+        }
+    }
+
+    fun observeNote(id: Long): LiveData<NoteEntity?> = repository.observeNote(id)
+
+    fun observePages(noteId: Long): LiveData<List<NotePageEntity>> = repository.observePages(noteId)
+
+    /** Muestra el resumen guardado de la nota (el detalle lo llama al cambiar la nota). */
+    fun showSavedSummary(note: NoteEntity) {
+        if (_summary.value != note.summary.orEmpty()) _summary.value = note.summary.orEmpty()
+    }
+
+    // ── Escaneo con OCR ───────────────────────────────────────────────────────
+
+    /**
+     * Copia las páginas del escáner al almacenamiento de la app, crea la nota
+     * en estado PENDING y encola el OCR. [onResult] recibe el id de la nota o
+     * el error si no se pudieron copiar las imágenes.
+     */
+    fun startScan(pageUris: List<Uri>, mode: OcrMode, onResult: (Result<Long>) -> Unit) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val title = "Escaneo " +
+                        SimpleDateFormat("d MMM, HH:mm", Locale.forLanguageTag("es-MX")).format(Date())
+                    repository.createScannedNote(title) { noteId ->
+                        scanStorage.copyPages(app, noteId, pageUris)
+                    }
+                }
+            }
+            result.onSuccess { noteId -> OcrWorker.enqueue(app, noteId, mode) }
+            onResult(result)
+        }
+    }
+
+    /** Vuelve a leer todas las páginas con otro modo (o el mismo, tras un error). */
+    fun rereadScan(noteId: Long, mode: OcrMode) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { repository.resetOcr(noteId) }
+            OcrWorker.enqueue(app, noteId, mode)
         }
     }
 

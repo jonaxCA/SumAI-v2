@@ -152,14 +152,35 @@
 
     </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fab_new_note"
-        style="@style/SumaiFab"
+    <!-- Acciones: escanear (secundaria) arriba de nuevo apunte (principal) -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="20dp"
-        android:text="@string/new_note"
-        app:icon="@drawable/ic_plus" />
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fab_scan"
+            style="@style/SumaiFab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="@string/action_scan"
+            android:textColor="@color/sumai_on_primary_container"
+            app:backgroundTint="@color/sumai_primary_container"
+            app:icon="@drawable/ic_scan"
+            app:iconTint="@color/sumai_on_primary_container" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fab_new_note"
+            style="@style/SumaiFab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/new_note"
+            app:icon="@drawable/ic_plus" />
+
+    </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -96,7 +96,7 @@ class SettingsFragment : Fragment() {
         binding.rowPrivacy.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.settings_privacy)
-                .setMessage("SumAI guarda tus apuntes localmente en tu dispositivo. El contenido se envía a Google Gemini únicamente al solicitar un resumen, conforme a sus términos de uso.")
+                .setMessage(R.string.privacy_message)
                 .setPositiveButton(R.string.action_close, null)
                 .show()
         }

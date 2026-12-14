@@ -47,6 +47,46 @@
                 android:textColor="@color/sumai_on_surface_variant"
                 android:textSize="13sp" />
 
+            <!-- Estado del OCR: procesando, error o aviso (solo notas escaneadas) -->
+            <LinearLayout
+                android:id="@+id/ocr_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@color/sumai_primary_container"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_ocr_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/sumai_on_primary_container"
+                    android:textSize="13sp"
+                    android:lineSpacingMultiplier="1.4" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress_ocr"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:indeterminate="true"
+                    app:indicatorColor="@color/sumai_primary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_reread"
+                    style="@style/SumaiButton.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:text="@string/action_reread"
+                    android:textColor="@color/sumai_on_primary_container"
+                    app:icon="@drawable/ic_refresh"
+                    app:iconTint="@color/sumai_on_primary_container" />
+
+            </LinearLayout>
+
             <!-- Contenido completo -->
             <TextView
                 android:id="@+id/tv_content"
@@ -55,7 +95,28 @@
                 android:layout_marginTop="20dp"
                 android:textColor="@color/sumai_on_background"
                 android:textSize="15sp"
+                android:textIsSelectable="true"
                 android:lineSpacingMultiplier="1.65" />
+
+            <!-- Páginas escaneadas: miniaturas para comparar con el texto -->
+            <TextView
+                android:id="@+id/tv_pages_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:textColor="@color/sumai_on_background"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-medium"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_pages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:visibility="gone" />
 
             <!-- ═══ Card del resumen ═══ -->
             <com.google.android.material.card.MaterialCardView
