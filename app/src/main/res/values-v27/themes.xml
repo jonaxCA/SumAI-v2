@@ -1,8 +1,0 @@
-<resources>
-    <!-- API 27+: barra de navegación clara con íconos oscuros, igual que la barra de estado.
-         El resto del tema y los estilos Sumai* están en values/themes.xml. -->
-    <style name="Theme.SumAI" parent="Base.Theme.SumAI">
-        <item name="android:navigationBarColor">@color/sumai_background</item>
-        <item name="android:windowLightNavigationBar">true</item>
-    </style>
-</resources>

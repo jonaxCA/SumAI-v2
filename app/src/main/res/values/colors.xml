@@ -1,30 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="sumai_primary">#1E40AF</color>
-    <color name="sumai_primary_dark">#1E3A8A</color>
-    <color name="sumai_primary_container">#DBEAFE</color>
-    <color name="sumai_on_primary">#FFFFFF</color>
-    <color name="sumai_on_primary_container">#1E3A8A</color>
-
-    <color name="sumai_background">#FAFAFA</color>
-    <color name="sumai_surface">#FFFFFF</color>
-    <color name="sumai_surface_variant">#F1F3F5</color>
-
-    <color name="sumai_on_background">#1A1A1A</color>
-    <color name="sumai_on_surface">#1A1A1A</color>
-    <color name="sumai_on_surface_variant">#5F6368</color>
-    <color name="sumai_on_surface_disabled">#80868B</color>
-
-    <color name="sumai_outline">#DADCE0</color>
-    <color name="sumai_outline_variant">#E8EAED</color>
-
-    <color name="sumai_error">#C5221F</color>
-    <color name="sumai_error_container">#FCE8E6</color>
-    <color name="sumai_on_error_container">#A50E0E</color>
-
-    <color name="sumai_success">#137333</color>
-    <color name="sumai_success_container">#E6F4EA</color>
-
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Solo para la ventana y el ícono; la paleta completa está en ui/theme/Color.kt. -->
+    <color name="sumai_primary">#3346D3</color>
+    <color name="sumai_window_background">#F7F8FC</color>
 </resources>

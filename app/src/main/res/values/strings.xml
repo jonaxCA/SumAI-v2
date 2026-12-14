@@ -1,120 +1,138 @@
 <resources>
     <string name="app_name">SumAI</string>
+
+    <!-- Comunes -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_more">Más opciones</string>
+    <string name="action_copy">Copiar</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Saltar</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_title_1">Guarda tus apuntes</string>
+    <string name="onboarding_desc_1">Escríbelos o escanéalos: impresos o a mano, de una página o de varias.</string>
+    <string name="onboarding_title_2">Resúmenes con IA</string>
+    <string name="onboarding_desc_2">Gemini te da lo esencial de cada apunte, en el largo que prefieras.</string>
+    <string name="onboarding_title_3">Todo listo</string>
+    <string name="onboarding_desc_3">Crea tu primer apunte y empieza a estudiar de forma más eficiente.</string>
+
+    <!-- Lista -->
     <string name="greeting_morning">Buenos días</string>
     <string name="greeting_afternoon">Buenas tardes</string>
     <string name="greeting_evening">Buenas noches</string>
     <string name="my_notes">Mis apuntes</string>
     <string name="search_hint">Buscar en tus apuntes</string>
-    <string name="empty_title">Aún no tienes apuntes</string>
-    <string name="empty_subtitle">Toca el botón Nuevo para crear tu primer apunte y generar resúmenes automáticos.</string>
+    <string name="settings_title">Ajustes</string>
     <string name="new_note">Nuevo</string>
+    <string name="action_scan">Escanear</string>
+    <string name="empty_title">Aún no tienes apuntes</string>
+    <string name="empty_subtitle">Escribe uno con «Nuevo» o escanea tus hojas con «Escanear». Después, pide un resumen con IA.</string>
+    <plurals name="stats_notes">
+        <item quantity="one">1 apunte</item>
+        <item quantity="other">%d apuntes</item>
+    </plurals>
+    <plurals name="stats_summaries">
+        <item quantity="one">1 con resumen</item>
+        <item quantity="other">%d con resumen</item>
+    </plurals>
+    <plurals name="stats_scans">
+        <item quantity="one">1 escaneado</item>
+        <item quantity="other">%d escaneados</item>
+    </plurals>
     <string name="badge_summary">Resumen</string>
+    <string name="badge_scan">Escaneo</string>
 
+    <!-- Búsqueda -->
+    <string name="action_clear_search">Limpiar búsqueda</string>
+    <string name="search_initial_title">¿Qué estás buscando?</string>
+    <string name="search_initial_subtitle">Busca por título o por contenido. Las coincidencias se resaltan.</string>
+    <string name="search_empty_title">Sin resultados</string>
+    <string name="search_empty_subtitle">No hay apuntes con «%1$s».</string>
+    <plurals name="search_result_count">
+        <item quantity="one">1 resultado</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+
+    <!-- Editor -->
     <string name="title_create">Nuevo apunte</string>
     <string name="title_edit">Editar apunte</string>
     <string name="label_title">Título</string>
     <string name="label_content">Contenido</string>
     <string name="title_hint">Ej.: Mitocondria</string>
     <string name="content_hint">Escribe el contenido de tu apunte aquí</string>
-    <string name="min_chars">Mínimo 50 caracteres</string>
-    <string name="action_save">Guardar apunte</string>
-    <string name="action_cancel">Cancelar</string>
+    <string name="char_count">Caracteres: %1$d · mínimo: %2$d</string>
+    <string name="char_count_ok">Caracteres: %1$d</string>
     <string name="error_title_empty">Ingresa un título</string>
-    <string name="error_content_short">El contenido debe tener al menos 50 caracteres</string>
-
-    <string name="created_at">Creado el %1$s</string>
-    <string name="summary_section">Resumen generado</string>
-    <string name="action_generate_summary">Generar resumen</string>
-    <string name="action_regenerate">Regenerar</string>
-    <string name="action_copy">Copiar</string>
-    <string name="summary_placeholder">Toca el botón para generar un resumen automático de este apunte usando inteligencia artificial.</string>
-    <string name="copied_to_clipboard">Resumen copiado al portapapeles</string>
-
-    <string name="onboarding_skip">Saltar</string>
-    <string name="onboarding_next">Siguiente</string>
-    <string name="onboarding_start">Empezar</string>
-
-    <string name="onboarding_title_1">Guarda tus apuntes</string>
-    <string name="onboarding_desc_1">Organiza tus clases, lecturas y estudios en un solo lugar.</string>
-
-    <string name="onboarding_title_2">Resúmenes con IA</string>
-    <string name="onboarding_desc_2">Obtén lo esencial de cada apunte con inteligencia artificial.</string>
-
-    <string name="onboarding_title_3">Todo listo</string>
-    <string name="onboarding_desc_3">Crea tu primer apunte y comienza a estudiar de forma más eficiente.</string>
-
-    <string name="settings_title">Ajustes</string>
-    <string name="settings_section_appearance">Apariencia</string>
-    <string name="settings_section_summary">Resumen</string>
-    <string name="settings_section_about">Acerca de</string>
-
-    <string name="settings_font_size">Tamaño de letra</string>
-    <string name="settings_summary_length">Longitud del resumen</string>
-    <string name="settings_version">Versión</string>
-    <string name="settings_privacy">Política de privacidad</string>
-    <string name="settings_about">Acerca de SumAI</string>
-
-    <string name="font_size_small">Pequeño</string>
-    <string name="font_size_medium">Mediano</string>
-    <string name="font_size_large">Grande</string>
-
-    <string name="summary_length_short">Corto</string>
-    <string name="summary_length_medium">Medio</string>
-    <string name="summary_length_long">Largo</string>
-
-    <string name="dialog_font_size_title">Tamaño de letra</string>
-    <string name="dialog_summary_length_title">Longitud del resumen</string>
-
-    <string name="about_message">SumAI es una aplicación para estudiantes que combina apuntes y resúmenes generados con inteligencia artificial.\n\nDesarrollado como proyecto académico.</string>
-    <string name="action_close">Cerrar</string>
-
-    <string name="action_save_changes">Guardar cambios</string>
-
+    <string name="error_content_short">El contenido es muy corto (mínimo: %1$d)</string>
     <string name="discard_title">¿Descartar cambios?</string>
-    <string name="discard_message">Los cambios no guardados se perderán.</string>
+    <string name="discard_message">Los cambios que no guardaste se perderán.</string>
     <string name="discard_confirm">Descartar</string>
 
-    <string name="action_delete">Eliminar</string>
+    <!-- Detalle -->
+    <string name="summary_section">Resumen con IA</string>
+    <string name="summary_placeholder">Obtén lo esencial de este apunte en segundos. El resumen se guarda con la nota.</string>
+    <string name="summary_loading">Gemini está leyendo tu apunte…</string>
+    <string name="action_generate_summary">Generar resumen</string>
+    <string name="action_regenerate">Regenerar</string>
+    <string name="copied_to_clipboard">Resumen copiado al portapapeles</string>
     <string name="delete_title">¿Eliminar apunte?</string>
-    <string name="delete_message">Se eliminarán «%1$s» y su resumen. Esta acción no se puede deshacer.</string>
+    <string name="delete_message">Se eliminarán «%1$s», su resumen y sus páginas escaneadas. No se puede deshacer.</string>
     <string name="note_deleted">Apunte eliminado</string>
 
-    <string name="action_back">Volver</string>
-    <string name="action_clear_search">Limpiar búsqueda</string>
-    <string name="search_initial_title">¿Qué estás buscando?</string>
-    <string name="search_initial_subtitle">Escribe para buscar entre tus apuntes por título o contenido.</string>
-    <string name="search_empty_title">Sin resultados</string>
-
-    <string name="search_empty_subtitle">No se encontraron apuntes con "%1$s".</string>
-
-    <plurals name="search_result_count">
-        <item quantity="one">1 resultado</item>
-        <item quantity="other">%d resultados</item>
-    </plurals>
-
-    <string name="privacy_message">SumAI guarda tus apuntes y las páginas escaneadas localmente en tu dispositivo. El texto de un apunte se envía a Google Gemini solo cuando pides un resumen. Las imágenes escaneadas se envían a Gemini solo en el modo «a mano», o en el modo automático cuando el teléfono no logra leer la página; en el modo «impreso» nunca salen del dispositivo. Todo envío se rige por los términos de uso de Google.</string>
-
     <!-- Escaneo y OCR -->
-    <string name="action_scan">Escanear</string>
     <string name="scan_unavailable">No se pudo abrir el escáner: %1$s</string>
     <string name="scan_queued">Escaneo agregado. El texto aparecerá en cuanto se lea.</string>
     <string name="scan_failed">No se pudo guardar el escaneo: %1$s</string>
     <string name="ocr_mode_title">¿Cómo leo el texto?</string>
-    <string name="ocr_mode_auto">Automático: lee en el teléfono y usa Gemini si no entiende la letra</string>
-    <string name="ocr_mode_printed">Impreso: solo en el teléfono, las imágenes no salen del dispositivo</string>
-    <string name="ocr_mode_handwritten">A mano: envía las imágenes a Google Gemini</string>
-    <string name="ocr_mode_auto_no_key">\n(sin API key de Gemini: solo el teléfono)</string>
-    <string name="ocr_mode_handwritten_no_key">\n(requiere API key de Gemini)</string>
+    <string name="ocr_mode_auto">Automático</string>
+    <string name="ocr_mode_auto_desc">Lee en el teléfono y usa Gemini solo si no entiende la letra.</string>
+    <string name="ocr_mode_printed">Impreso</string>
+    <string name="ocr_mode_printed_desc">Solo en el teléfono: las imágenes no salen del dispositivo.</string>
+    <string name="ocr_mode_handwritten">A mano</string>
+    <string name="ocr_mode_handwritten_desc">Envía las imágenes a Google Gemini, que lee mejor la letra a mano.</string>
+    <string name="ocr_mode_auto_no_key">Sin API key de Gemini: solo usará el teléfono.</string>
+    <string name="ocr_mode_handwritten_no_key">Requiere la API key de Gemini.</string>
     <string name="action_read">Leer</string>
     <string name="action_reread">Volver a leer escaneo</string>
     <string name="ocr_processing">Reconociendo texto…</string>
-    <string name="ocr_error_preview">No se pudo leer el escaneo</string>
     <string name="ocr_error_title">No se pudo leer el escaneo</string>
-    <string name="ocr_pages_title">Páginas escaneadas (%1$d)</string>
-    <string name="ocr_page_label">Pág. %1$d · %2$s</string>
-    <string name="ocr_engine_mlkit">teléfono</string>
+    <string name="ocr_pages_title">Páginas escaneadas · %1$d</string>
+    <string name="ocr_engine_mlkit">Teléfono</string>
     <string name="ocr_engine_gemini">Gemini</string>
-    <string name="ocr_engine_pending">pendiente</string>
+    <string name="ocr_engine_pending">Pendiente</string>
+    <string name="ocr_page_number">Pág. %1$d</string>
     <string name="ocr_page_description">Página escaneada %1$d</string>
+    <string name="ocr_zoom_hint">Pellizca para acercar</string>
 
+    <!-- Ajustes -->
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_section_summary">Resumen</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_font_size">Tamaño de letra</string>
+    <string name="font_size_small">Pequeño</string>
+    <string name="font_size_medium">Mediano</string>
+    <string name="font_size_large">Grande</string>
+    <string name="font_size_preview">Así se verá el texto de tus apuntes.</string>
+    <string name="settings_summary_length">Longitud del resumen</string>
+    <string name="summary_length_short">Corto</string>
+    <string name="summary_length_medium">Medio</string>
+    <string name="summary_length_long">Largo</string>
+    <string name="summary_length_short_desc">2 ideas clave muy breves.</string>
+    <string name="summary_length_medium_desc">3 ideas clave, una oración cada una.</string>
+    <string name="summary_length_long_desc">Un párrafo de 5 a 7 oraciones.</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_privacy">Privacidad</string>
+    <string name="settings_about">Acerca de SumAI</string>
+    <string name="about_message">SumAI es una aplicación para estudiantes que combina apuntes, escaneo con OCR y resúmenes generados con inteligencia artificial.\n\nDesarrollada como proyecto académico.</string>
+    <string name="privacy_message">SumAI guarda tus apuntes y las páginas escaneadas localmente en tu dispositivo. El texto de un apunte se envía a Google Gemini solo cuando pides un resumen. Las imágenes escaneadas se envían a Gemini solo en el modo «a mano», o en el modo automático cuando el teléfono no logra leer la página; en el modo «impreso» nunca salen del dispositivo. Todo envío se rige por los términos de uso de Google.</string>
 </resources>
