@@ -8,7 +8,8 @@ solo sale a Gemini cuando pides un resumen, y las imágenes solo cuando hace fal
 
 ## Funciones
 
-- Crear, editar, buscar y eliminar apuntes.
+- Crear, editar, buscar y eliminar apuntes. La búsqueda no distingue acentos ni mayúsculas y
+  resalta las coincidencias en el título y en el fragmento del contenido donde aparecen.
 - **Escanear apuntes (OCR):** una o varias páginas por escaneo con el escáner de documentos de ML Kit
   (recorte, perspectiva e importación desde la galería). Cada escaneo crea una nota y se puede
   encolar varios: el texto se reconoce en segundo plano con WorkManager, aunque cierres la app.
@@ -24,21 +25,25 @@ solo sale a Gemini cuando pides un resumen, y las imágenes solo cuando hace fal
   confianza media es menor a 0.6 (`OcrDecision`). Si Gemini no responde, se conserva el texto de ML
   Kit y la nota lo avisa.
 - Las páginas escaneadas se guardan con la nota: el detalle muestra las miniaturas, con qué motor se
-  leyó cada una, y la imagen en grande para comparar y corregir. También permite volver a leer el
-  escaneo con otro modo.
+  leyó cada una, y la imagen en grande (con zoom) para comparar y corregir. También permite volver a
+  leer el escaneo con otro modo.
 - Resumen con **Gemini 2.5 Flash** en tres largos: corto (2 viñetas), medio (3 viñetas) o largo
   (un párrafo).
 - El resumen se guarda con la nota: no se vuelve a pedir al abrirla y la lista marca las notas que
   ya tienen uno. Si editas el contenido, el resumen viejo se descarta.
-- Ajustes de tamaño de letra para leer y de longitud del resumen.
-- Onboarding, modo oscuro y copiar el resumen al portapapeles.
+- Ajustes de tamaño de letra para leer (con vista previa) y de longitud del resumen.
+- **Tema claro y oscuro** con paleta propia: Ajustes ofrece Sistema, Claro u Oscuro, y el cambio se
+  aplica al momento con una transición de colores.
+- Interfaz en Jetpack Compose con animaciones discretas: transiciones entre pantallas, tarjetas que
+  entran y se reordenan, botones flotantes que se compactan al desplazar, estados del resumen
+  (vacío, generando, listo) y onboarding con paginador.
 
 ## Stack
 
 | Capa | Tecnología |
 |---|---|
 | Lenguaje | Kotlin |
-| UI | Fragments + ViewBinding, Material Components, Navigation (Safe Args) |
+| UI | Jetpack Compose 1.11 + Material 3, Navigation Compose, tema claro/oscuro propio |
 | Arquitectura | MVVM: `NoteViewModel` → `NoteRepository` → `NoteDao` |
 | Persistencia | Room 2.7 (SQLite) con esquema exportado y migraciones probadas |
 | Red | Retrofit 3 + Gson → API REST de Gemini (texto e imágenes) |
@@ -49,16 +54,21 @@ solo sale a Gemini cuando pides un resumen, y las imágenes solo cuando hace fal
 
 ```
 app/src/main/java/com/stan/sumai/
-├── data/        NoteEntity, NotePageEntity, DAOs, AppDatabase (migraciones), NoteRepository, ScanStorage
+├── data/        NoteEntity, NotePageEntity, DAOs, AppDatabase (migraciones), NoteRepository,
+│                ScanStorage y AppSettings (preferencias: tema, letra, longitud del resumen)
 ├── network/     GeminiApiService, RetrofitClient, SummaryPrompt (arma el prompt)
 ├── ocr/         OcrDecision (reglas del modo automático), MlKitRecognizer, GeminiRecognizer,
 │                OcrProcessor (lee las páginas de una nota) y OcrWorker (WorkManager)
 ├── viewmodel/   NoteViewModel (notas, resumen y escaneos)
-└── ui/          Fragments de lista, detalle, crear, editar, búsqueda, ajustes y onboarding
+└── ui/          MainActivity y SumAINavHost (navegación y transiciones)
+    ├── theme/       Paleta clara/oscura, tipografía y formas
+    ├── components/  Ilustración de marca, etiquetas, diálogo del modo de OCR, carga de imágenes
+    ├── onboarding/  notes/ (lista, tarjeta, búsqueda con resaltado)  search/
+    └── detail/      editor/  settings/
 app/schemas/     Esquema JSON de cada versión de la base (va en git)
 ```
 
-Flujo de un escaneo: `ListNotesFragment` abre el escáner → `NoteViewModel.startScan` copia las
+Flujo de un escaneo: `NotesListScreen` abre el escáner → `NoteViewModel.startScan` copia las
 imágenes a `files/scans/<id>/` y crea la nota en estado `PENDING` → `OcrWorker` ejecuta
 `OcrProcessor`, que guarda el texto por página y al final arma el contenido → el detalle observa la
 nota en Room y se actualiza solo.
@@ -103,6 +113,9 @@ Requisitos: Android Studio reciente (AGP 9.1, Gradle 9.3) y JDK 21.
 | `OcrDecisionTest` | Cuándo el modo automático pasa a Gemini y cómo se une el texto de varias páginas. |
 | `OcrProcessorTest` | Qué motor usa cada modo, qué pasa si Gemini falla o no hay key, y que un reintento no repita páginas. |
 | `MigrationTest` | Bases de las versiones 1 y 2 suben a la actual sin perder notas. Room valida el esquema contra `app/schemas/`. |
+| `TextMatchTest` | Búsqueda sin acentos, rangos de coincidencia, fragmento y resaltado. |
+| `NoteValidationTest` | Reglas del editor: mínimos, qué se conserva al editar y cuándo hay cambios sin guardar. |
+| `AppSettingsTest` | Modo de tema (Sistema/Claro/Oscuro) y factor del tamaño de letra. |
 
 ## Base de datos y migraciones
 

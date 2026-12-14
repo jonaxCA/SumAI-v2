@@ -1,13 +1,13 @@
 package com.stan.sumai.viewmodel
 
 import android.app.Application
-import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.stan.sumai.data.AppDatabase
+import com.stan.sumai.data.AppSettings
 import com.stan.sumai.data.NoteEntity
 import com.stan.sumai.data.NotePageEntity
 import com.stan.sumai.data.NoteRepository
@@ -27,12 +27,6 @@ import java.util.Date
 import java.util.Locale
 
 class NoteViewModel(application: Application) : AndroidViewModel(application) {
-
-    companion object {
-        private const val PREFS_NAME = "sumai_prefs"
-        private const val KEY_SUMMARY_LENGTH = "summary_length"
-        private const val DEFAULT_SUMMARY_LENGTH = 1
-    }
 
     private val database = AppDatabase.getInstance(application)
     private val scanStorage = ScanStorage(application)
@@ -57,21 +51,17 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
 
     // ── Operaciones Room ──────────────────────────────────────────────────────
 
-    fun insert(note: NoteEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
-            repository.insert(note)
-        }
-    }
-
     /**
-     * Actualiza una nota existente. El id debe corresponder a una nota ya
-     * persistida; Room identifica la fila por la @PrimaryKey.
-     *
-     * EditNoteFragment llama este método después de validar el formulario.
+     * Guarda una nota nueva (id 0) o actualiza una existente, y avisa al
+     * terminar. El editor navega en [onSaved]: si saliera antes, el ViewModel
+     * se destruiría y podría cancelar el guardado.
      */
-    fun update(note: NoteEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
-            repository.update(note)
+    fun save(note: NoteEntity, onSaved: () -> Unit) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                if (note.id == 0L) repository.insert(note) else repository.update(note)
+            }
+            onSaved()
         }
     }
 
@@ -198,9 +188,7 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun buildPrompt(note: NoteEntity): String {
-        val prefs = getApplication<Application>()
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val length = prefs.getInt(KEY_SUMMARY_LENGTH, DEFAULT_SUMMARY_LENGTH)
+        val length = AppSettings.get(getApplication()).summaryLength.value
         return SummaryPrompt.build(note.title, note.content, length)
     }
 }

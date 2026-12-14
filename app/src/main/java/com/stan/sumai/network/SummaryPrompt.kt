@@ -6,7 +6,7 @@ package com.stan.sumai.network
  */
 object SummaryPrompt {
 
-    /** Índices guardados en Ajustes (SettingsFragment.KEY_SUMMARY_LENGTH). */
+    /** Índices guardados en Ajustes (AppSettings.KEY_SUMMARY_LENGTH). */
     const val LENGTH_SHORT  = 0
     const val LENGTH_MEDIUM = 1
     const val LENGTH_LONG   = 2
