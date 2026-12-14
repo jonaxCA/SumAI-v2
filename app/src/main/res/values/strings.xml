@@ -133,6 +133,82 @@
     <string name="settings_version">Versión</string>
     <string name="settings_privacy">Privacidad</string>
     <string name="settings_about">Acerca de SumAI</string>
-    <string name="about_message">SumAI es una aplicación para estudiantes que combina apuntes, escaneo con OCR y resúmenes generados con inteligencia artificial.\n\nDesarrollada como proyecto académico.</string>
-    <string name="privacy_message">SumAI guarda tus apuntes y las páginas escaneadas localmente en tu dispositivo. El texto de un apunte se envía a Google Gemini solo cuando pides un resumen. Las imágenes escaneadas se envían a Gemini solo en el modo «a mano», o en el modo automático cuando el teléfono no logra leer la página; en el modo «impreso» nunca salen del dispositivo. Todo envío se rige por los términos de uso de Google.</string>
+    <string name="about_message">SumAI es una aplicación para estudiantes que combina apuntes, escaneo con OCR, resúmenes, flashcards y quizzes generados con inteligencia artificial.\n\nDesarrollada como proyecto académico.</string>
+    <string name="privacy_message">SumAI guarda tus apuntes, las páginas escaneadas, tus tarjetas y tus resultados localmente en tu dispositivo. El texto de un apunte se envía a Google Gemini solo cuando pides un resumen, tarjetas o un quiz. Las imágenes escaneadas se envían a Gemini solo en el modo «a mano», o en el modo automático cuando el teléfono no logra leer la página; en el modo «impreso» nunca salen del dispositivo. Todo envío se rige por los términos de uso de Google.</string>
+
+    <!-- Estudio: sección en el detalle -->
+    <string name="study_section">Estudiar</string>
+    <string name="study_empty">Convierte este apunte en tarjetas de repaso o pon a prueba lo que sabes con un quiz.</string>
+    <plurals name="study_cards_count">
+        <item quantity="one">1 tarjeta</item>
+        <item quantity="other">%d tarjetas</item>
+    </plurals>
+    <plurals name="study_due_count">
+        <item quantity="one">1 para hoy</item>
+        <item quantity="other">%d para hoy</item>
+    </plurals>
+    <string name="study_last_quiz">Último quiz: %1$d de %2$d</string>
+    <string name="action_generate_cards">Crear tarjetas</string>
+    <string name="action_review">Repasar</string>
+    <string name="action_view_cards">Tarjetas</string>
+    <string name="action_quiz">Quiz</string>
+    <string name="cards_generating">Gemini está creando tus tarjetas…</string>
+    <plurals name="cards_added">
+        <item quantity="one">Se agregó 1 tarjeta</item>
+        <item quantity="other">Se agregaron %d tarjetas</item>
+    </plurals>
+
+    <!-- Estudio: repaso de hoy en la lista -->
+    <string name="review_today_title">Repaso de hoy</string>
+    <plurals name="review_today_subtitle">
+        <item quantity="one">1 tarjeta te espera</item>
+        <item quantity="other">%d tarjetas te esperan</item>
+    </plurals>
+
+    <!-- Estudio: tarjetas -->
+    <string name="cards_title">Tarjetas</string>
+    <string name="cards_empty">Aún no hay tarjetas. Pide a Gemini que las cree o agrega la tuya.</string>
+    <string name="action_add_card">Agregar</string>
+    <string name="action_generate_more">Generar más</string>
+    <string name="card_new">Nueva tarjeta</string>
+    <string name="card_edit">Editar tarjeta</string>
+    <string name="card_front">Frente (pregunta)</string>
+    <string name="card_back">Reverso (respuesta)</string>
+    <string name="card_next_review">Repaso: %1$s</string>
+    <string name="card_due_now">pendiente</string>
+    <string name="card_delete_title">¿Eliminar tarjeta?</string>
+
+    <!-- Estudio: sesión de repaso -->
+    <string name="review_title">Repaso</string>
+    <string name="review_progress">%1$d de %2$d</string>
+    <string name="review_tap_to_flip">Toca la tarjeta para ver la respuesta</string>
+    <string name="review_question">Pregunta</string>
+    <string name="review_answer">Respuesta</string>
+    <string name="grade_again">Otra vez</string>
+    <string name="grade_hard">Difícil</string>
+    <string name="grade_good">Bien</string>
+    <string name="grade_easy">Fácil</string>
+    <string name="review_done_title">¡Repaso terminado!</string>
+    <plurals name="review_done_subtitle">
+        <item quantity="one">Repasaste 1 tarjeta. SM-2 ya programó el siguiente repaso.</item>
+        <item quantity="other">Repasaste %d tarjetas. SM-2 ya programó los siguientes repasos.</item>
+    </plurals>
+    <string name="review_nothing_title">Nada pendiente</string>
+    <string name="review_nothing_subtitle">No hay tarjetas para repasar ahora. Vuelve más tarde.</string>
+    <string name="action_finish">Terminar</string>
+
+    <!-- Estudio: quiz -->
+    <string name="quiz_title">Quiz</string>
+    <string name="quiz_loading">Gemini está preparando tus preguntas…</string>
+    <string name="quiz_question_of">Pregunta %1$d de %2$d</string>
+    <string name="quiz_next">Siguiente</string>
+    <string name="quiz_see_result">Ver resultado</string>
+    <string name="quiz_result_title">Resultado</string>
+    <string name="quiz_score">%1$d de %2$d</string>
+    <string name="quiz_perfect">¡Perfecto! Dominas este apunte.</string>
+    <string name="quiz_good">¡Bien! Repasa lo que fallaste.</string>
+    <string name="quiz_low">Vale la pena repasar este apunte.</string>
+    <string name="quiz_retry">Otro quiz</string>
+    <string name="quiz_history">Intentos recientes</string>
+    <string name="action_retry">Reintentar</string>
 </resources>

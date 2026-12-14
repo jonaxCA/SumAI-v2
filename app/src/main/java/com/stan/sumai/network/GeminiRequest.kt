@@ -1,7 +1,19 @@
 package com.stan.sumai.network
 
 data class GeminiRequest(
-    val contents: List<Content>
+    val contents: List<Content>,
+    /** Solo para pedir JSON con esquema (fase de estudio); null en resumen y OCR. */
+    val generationConfig: GenerationConfig? = null
+)
+
+/**
+ * Salida estructurada: con [responseMimeType] = "application/json" y un
+ * [responseSchema], Gemini responde JSON que cumple el esquema.
+ */
+data class GenerationConfig(
+    val responseMimeType: String,
+    val responseSchema: Map<String, Any>,
+    val temperature: Double? = null
 )
 
 data class Content(

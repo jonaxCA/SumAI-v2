@@ -67,7 +67,13 @@ import com.stan.sumai.ui.components.BrandIllustration
 import com.stan.sumai.ui.components.OcrModeDialog
 import com.stan.sumai.ui.components.StatusChip
 import com.stan.sumai.ui.components.findActivity
+import com.stan.sumai.ui.theme.aiGradient
 import com.stan.sumai.viewmodel.NoteViewModel
+import com.stan.sumai.viewmodel.StudyViewModel
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -78,12 +84,18 @@ private const val MAX_PAGES = 20
 @Composable
 fun NotesListScreen(
     viewModel: NoteViewModel,
+    studyViewModel: StudyViewModel,
     onOpenNote: (Long) -> Unit,
     onNewNote: () -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    onReviewToday: () -> Unit,
 ) {
     val notes by viewModel.allNotes.observeAsState()
+    // Se vuelve a consultar al regresar a la lista (p. ej., tras un repaso o al cambiar de día).
+    val dueToday by remember(LocalLifecycleOwner.current.lifecycle.currentStateAsState().value) {
+        studyViewModel.observeDueToday()
+    }.observeAsState(0)
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -187,6 +199,9 @@ fun NotesListScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "header") { ListHeader(list, onSearch) }
+            if (dueToday > 0) {
+                item(key = "review") { ReviewTodayBanner(dueToday, onReviewToday, Modifier.animateItem()) }
+            }
             if (list.isEmpty()) {
                 item(key = "empty") { EmptyState(Modifier.animateItem()) }
             }
@@ -244,6 +259,34 @@ private fun ListHeader(notes: List<NoteEntity>, onSearch: () -> Unit) {
             }
         }
         Spacer(Modifier.height(4.dp))
+    }
+}
+
+/** Aviso con el degradado de marca: cuántas tarjetas tocan hoy en todos los apuntes. */
+@Composable
+private fun ReviewTodayBanner(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        androidx.compose.foundation.layout.Row(
+            Modifier
+                .background(MaterialTheme.colorScheme.aiGradient)
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.review_today_title), style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
+                Text(
+                    pluralStringResource(R.plurals.review_today_subtitle, count, count),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)
+                )
+            }
+            Icon(Icons.Filled.PlayArrow, stringResource(R.string.action_review), tint = androidx.compose.ui.graphics.Color.White)
+        }
     }
 }
 

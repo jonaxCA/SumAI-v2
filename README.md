@@ -2,9 +2,10 @@
 
 [![Android CI](https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml/badge.svg)](https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml)
 
-App de Android para estudiantes: escribes o **escaneas** tus apuntes, impresos o a mano, y generas un
-resumen con IA (Google Gemini) en el largo que prefieras. Los apuntes viven en el teléfono; el texto
-solo sale a Gemini cuando pides un resumen, y las imágenes solo cuando hace falta leer letra a mano.
+App de Android para estudiantes: escribes o **escaneas** tus apuntes, impresos o a mano, generas un
+resumen con IA (Google Gemini) y **estudias** con flashcards de repaso espaciado y quizzes creados a
+partir de cada apunte. Todo vive en el teléfono; el texto solo sale a Gemini cuando pides un resumen,
+tarjetas o un quiz, y las imágenes solo cuando hace falta leer letra a mano.
 
 ## Funciones
 
@@ -31,6 +32,13 @@ solo sale a Gemini cuando pides un resumen, y las imágenes solo cuando hace fal
   (un párrafo).
 - El resumen se guarda con la nota: no se vuelve a pedir al abrirla y la lista marca las notas que
   ya tienen uno. Si editas el contenido, el resumen viejo se descarta.
+- **Flashcards con repaso espaciado (SM-2):** Gemini propone tarjetas (pregunta/respuesta) a partir del
+  apunte con **salida JSON estructurada** (`responseSchema`); se pueden editar, borrar, agregar a mano o
+  pedir más sin repetir. Al repasar, la tarjeta se voltea y cuatro botones (Otra vez, Difícil, Bien,
+  Fácil) muestran el intervalo que daría cada uno. La lista avisa cuántas tarjetas tocan hoy en todos
+  los apuntes («Repaso de hoy»).
+- **Quiz de opción múltiple:** 5 preguntas nuevas cada vez, con 4 opciones, retroalimentación inmediata
+  y explicación. Se guarda el puntaje para ver el progreso por apunte.
 - Ajustes de tamaño de letra para leer (con vista previa) y de longitud del resumen.
 - **Tema claro y oscuro** con paleta propia: Ajustes ofrece Sistema, Claro u Oscuro, y el cambio se
   aplica al momento con una transición de colores.
@@ -44,9 +52,9 @@ solo sale a Gemini cuando pides un resumen, y las imágenes solo cuando hace fal
 |---|---|
 | Lenguaje | Kotlin |
 | UI | Jetpack Compose 1.11 + Material 3, Navigation Compose, tema claro/oscuro propio |
-| Arquitectura | MVVM: `NoteViewModel` → `NoteRepository` → `NoteDao` |
+| Arquitectura | MVVM: `NoteViewModel` → `NoteRepository` → DAOs; `StudyViewModel` para tarjetas y quiz |
 | Persistencia | Room 2.7 (SQLite) con esquema exportado y migraciones probadas |
-| Red | Retrofit 3 + Gson → API REST de Gemini (texto e imágenes) |
+| Red | Retrofit 3 + Gson → API REST de Gemini (texto, imágenes y salida JSON con esquema) |
 | OCR | ML Kit Document Scanner 16.0 + Text Recognition 19.0 (latino), ambos vía Google Play services: el modelo no va en el APK |
 | Segundo plano | WorkManager 2.12 con reintentos y espera creciente |
 | Pruebas | JUnit 4 + Robolectric (Room en la JVM, sin emulador) |
@@ -59,12 +67,15 @@ app/src/main/java/com/stan/sumai/
 ├── network/     GeminiApiService, RetrofitClient, SummaryPrompt (arma el prompt)
 ├── ocr/         OcrDecision (reglas del modo automático), MlKitRecognizer, GeminiRecognizer,
 │                OcrProcessor (lee las páginas de una nota) y OcrWorker (WorkManager)
-├── viewmodel/   NoteViewModel (notas, resumen y escaneos)
+├── study/       Sm2 (repaso espaciado), StudyContent (prompts, esquemas JSON y validación),
+│                StudyGenerator (pide tarjetas y quiz a Gemini)
+├── viewmodel/   NoteViewModel (notas, resumen y escaneos), StudyViewModel (tarjetas, repaso y quiz)
 └── ui/          MainActivity y SumAINavHost (navegación y transiciones)
     ├── theme/       Paleta clara/oscura, tipografía y formas
     ├── components/  Ilustración de marca, etiquetas, diálogo del modo de OCR, carga de imágenes
     ├── onboarding/  notes/ (lista, tarjeta, búsqueda con resaltado)  search/
-    └── detail/      editor/  settings/
+    ├── detail/      editor/  settings/
+    └── study/       Sección Estudiar, tarjetas, repaso (tarjeta que se voltea) y quiz
 app/schemas/     Esquema JSON de cada versión de la base (va en git)
 ```
 
@@ -112,7 +123,10 @@ Requisitos: Android Studio reciente (AGP 9.1, Gradle 9.3) y JDK 21.
 | `NoteRepositoryTest` | Crear un escaneo con sus páginas, borrarlo con sus imágenes y no dejar notas a medias si falla la copia. |
 | `OcrDecisionTest` | Cuándo el modo automático pasa a Gemini y cómo se une el texto de varias páginas. |
 | `OcrProcessorTest` | Qué motor usa cada modo, qué pasa si Gemini falla o no hay key, y que un reintento no repita páginas. |
-| `MigrationTest` | Bases de las versiones 1 y 2 suben a la actual sin perder notas. Room valida el esquema contra `app/schemas/`. |
+| `MigrationTest` | Bases de las versiones 1, 2 y 3 suben a la actual sin perder notas ni páginas. Room valida el esquema contra `app/schemas/`. |
+| `Sm2Test` | Intervalos 1 → 6 → ×facilidad, ajuste y mínimo de la facilidad, "Otra vez", fechas, etiquetas y corte de "hoy". |
+| `StudyContentTest` | Validación del JSON de Gemini: tarjetas vacías o repetidas, preguntas mal formadas, mezcla de opciones sin perder la correcta y petición con esquema. |
+| `StudyDaoTest` | Tarjetas pendientes por fecha, repaso con SM-2 y borrado en cascada con la nota. |
 | `TextMatchTest` | Búsqueda sin acentos, rangos de coincidencia, fragmento y resaltado. |
 | `NoteValidationTest` | Reglas del editor: mínimos, qué se conserva al editar y cuándo hay cambios sin guardar. |
 | `AppSettingsTest` | Modo de tema (Sistema/Claro/Oscuro) y factor del tamaño de letra. |
@@ -124,6 +138,7 @@ Requisitos: Android Studio reciente (AGP 9.1, Gradle 9.3) y JDK 21.
 | 1 | Notas con título, contenido y fecha. |
 | 2 | Columna `summary` para guardar el último resumen. |
 | 3 | Escaneo: `ocrStatus` y `ocrError` en notas y tabla `note_pages` (imagen, texto y motor por página, borrado en cascada). |
+| 4 | Estudio: tablas `flashcards` (frente, reverso y estado SM-2) y `quiz_results` (puntaje por apunte), ambas en cascada. |
 
 Para cambiar el esquema: sube `version` en `AppDatabase`, agrega la `Migration` a `ALL_MIGRATIONS`,
 compila para que Room genere el nuevo JSON en `app/schemas/` y agrega el caso a `MigrationTest`. La
@@ -134,7 +149,8 @@ app no usa `fallbackToDestructiveMigration`, que borraría los apuntes del usuar
 - ~~**Captura por cámara (OCR)**~~ — hecho en la fase 1 (ver Funciones).
 - **Ajustar el modo automático** con apuntes reales: los umbrales de `OcrDecision` son un punto de
   partida.
-- **Estudio:** flashcards con repaso espaciado y quiz generados a partir de los apuntes.
+- ~~**Estudio:** flashcards con repaso espaciado y quiz~~ — hecho en la fase 2 (ver Funciones).
+- **Recordatorio diario** opcional cuando haya tarjetas para repasar.
 - **Preguntas sobre tus apuntes:** búsqueda semántica con embeddings y respuestas que citan la nota de
   origen.
 - **Backend propio** para la API key y respuestas en streaming.
