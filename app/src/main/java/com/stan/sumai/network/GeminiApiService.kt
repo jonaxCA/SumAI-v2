@@ -13,4 +13,11 @@ interface GeminiApiService {
         @Body request: GeminiRequest,
         @Header("x-goog-api-key") apiKey: String = RetrofitClient.API_KEY
     ): Response<GeminiResponse>
+
+    /** Vectores para la búsqueda semántica (ver GeminiEmbedder). */
+    @POST("models/gemini-embedding-2:batchEmbedContents")
+    suspend fun batchEmbed(
+        @Body request: BatchEmbedRequest,
+        @Header("x-goog-api-key") apiKey: String = RetrofitClient.API_KEY
+    ): Response<BatchEmbedResponse>
 }

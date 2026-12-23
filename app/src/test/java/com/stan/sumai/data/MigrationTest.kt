@@ -93,6 +93,55 @@ class MigrationTest {
         }
     }
 
+    private fun createVersion4Database() {
+        // La versión 3 más las tablas de app/schemas/com.stan.sumai.data.AppDatabase/4.json
+        createVersion3Database()
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(dbName), null).use { db ->
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `flashcards` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`noteId` INTEGER NOT NULL, `front` TEXT NOT NULL, `back` TEXT NOT NULL, `easeFactor` REAL NOT NULL, " +
+                    "`intervalDays` INTEGER NOT NULL, `repetitions` INTEGER NOT NULL, `dueAt` INTEGER NOT NULL, " +
+                    "`createdAt` INTEGER NOT NULL, FOREIGN KEY(`noteId`) REFERENCES `notes`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE )"
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_noteId` ON `flashcards` (`noteId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_dueAt` ON `flashcards` (`dueAt`)")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `quiz_results` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`noteId` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `total` INTEGER NOT NULL, " +
+                    "`takenAt` INTEGER NOT NULL, FOREIGN KEY(`noteId`) REFERENCES `notes`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE )"
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_quiz_results_noteId` ON `quiz_results` (`noteId`)")
+            db.execSQL(
+                "INSERT INTO flashcards (noteId, front, back, easeFactor, intervalDays, repetitions, dueAt, createdAt) " +
+                    "VALUES (5, '¿Fases?', 'Cuatro', 2.36, 6, 2, 777, 50)"
+            )
+            db.version = 4
+        }
+    }
+
+    @Test
+    fun `migrar de 4 a 5 conserva las tarjetas y crea el indice de preguntas`() = runBlocking {
+        createVersion4Database()
+
+        val db = openCurrentVersion()
+        try {
+            val card = db.studyDao().cardsForNote(5).single()
+            assertEquals(6, card.intervalDays)
+            assertEquals(777L, card.dueAt)
+
+            val chunks = db.noteChunkDao()
+            assertEquals(0, chunks.allChunks().size)
+            chunks.replaceForNote(5, listOf(NoteChunkEntity(noteId = 5, start = 0, end = 8, embedding = byteArrayOf(1), sourceHash = "h")))
+            assertEquals(1, chunks.allChunks().size)
+            db.noteDao().delete(db.noteDao().getNoteById(5)!!)
+            assertEquals(0, chunks.allChunks().size)
+        } finally {
+            db.close()
+        }
+    }
+
     @Test
     fun `migrar de 3 a 4 conserva notas y paginas y crea tarjetas y resultados`() = runBlocking {
         createVersion3Database()

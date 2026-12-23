@@ -12,6 +12,7 @@ import com.stan.sumai.data.AppDatabase
 import com.stan.sumai.data.FlashcardEntity
 import com.stan.sumai.data.NoteEntity
 import com.stan.sumai.data.QuizResultEntity
+import com.stan.sumai.network.GeminiErrors
 import com.stan.sumai.network.RetrofitClient
 import com.stan.sumai.study.Grade
 import com.stan.sumai.study.QuizQuestion
@@ -34,7 +35,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     private val noteDao = db.noteDao()
     private val generator by lazy { StudyGenerator(RetrofitClient.service) }
 
-    private val noKeyMessage = "Falta la API key de Gemini (GEMINI_API_KEY en local.properties)."
+    private val noKeyMessage = GeminiErrors.NO_KEY
 
     fun observeNote(noteId: Long): LiveData<NoteEntity?> = noteDao.observeNote(noteId)
     fun observeCards(noteId: Long): LiveData<List<FlashcardEntity>> = dao.observeCards(noteId)

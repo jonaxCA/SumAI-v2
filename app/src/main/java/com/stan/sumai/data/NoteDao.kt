@@ -18,6 +18,10 @@ interface NoteDao {
     @Query("SELECT * FROM notes ORDER BY createdAt DESC")
     fun getAllNotes(): LiveData<List<NoteEntity>>
 
+    /** Todas las notas, una sola vez (para indexar y responder preguntas). */
+    @Query("SELECT * FROM notes ORDER BY id")
+    suspend fun getNotesOnce(): List<NoteEntity>
+
     @Query("SELECT * FROM notes WHERE id = :id LIMIT 1")
     suspend fun getNoteById(id: Long): NoteEntity?
 

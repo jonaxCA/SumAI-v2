@@ -63,6 +63,7 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.stan.sumai.R
 import com.stan.sumai.data.NoteEntity
+import com.stan.sumai.ui.components.AskRow
 import com.stan.sumai.ui.components.BrandIllustration
 import com.stan.sumai.ui.components.OcrModeDialog
 import com.stan.sumai.ui.components.StatusChip
@@ -90,6 +91,7 @@ fun NotesListScreen(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onReviewToday: () -> Unit,
+    onAsk: () -> Unit,
 ) {
     val notes by viewModel.allNotes.observeAsState()
     // Se vuelve a consultar al regresar a la lista (p. ej., tras un repaso o al cambiar de día).
@@ -198,7 +200,7 @@ fun NotesListScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(key = "header") { ListHeader(list, onSearch) }
+            item(key = "header") { ListHeader(list, onSearch, onAsk) }
             if (dueToday > 0) {
                 item(key = "review") { ReviewTodayBanner(dueToday, onReviewToday, Modifier.animateItem()) }
             }
@@ -215,7 +217,7 @@ fun NotesListScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ListHeader(notes: List<NoteEntity>, onSearch: () -> Unit) {
+private fun ListHeader(notes: List<NoteEntity>, onSearch: () -> Unit, onAsk: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val greeting = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
         in 5..11 -> R.string.greeting_morning
@@ -240,6 +242,10 @@ private fun ListHeader(notes: List<NoteEntity>, onSearch: () -> Unit) {
                 Spacer(Modifier.padding(horizontal = 6.dp))
                 Text(stringResource(R.string.search_hint), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
             }
+        }
+        if (notes.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            AskRow(stringResource(R.string.ask_entry), onAsk)
         }
         AnimatedVisibility(visible = notes.isNotEmpty(), enter = fadeIn() + scaleIn(initialScale = 0.9f), exit = fadeOut() + scaleOut()) {
             FlowRow(

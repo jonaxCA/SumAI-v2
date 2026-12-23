@@ -15,14 +15,17 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  *       tabla `note_pages` con las imágenes y el texto de cada página.
  *   4 — estudio: tablas `flashcards` (tarjetas con estado SM-2) y
  *       `quiz_results` (puntajes de quiz por apunte).
+ *   5 — preguntas: tabla `note_chunks` con el índice semántico
+ *       (posición y vector de cada fragmento de apunte).
  *
  * Cada cambio de versión necesita su Migration y su prueba en
  * MigrationTest. No se usa fallbackToDestructiveMigration: borraría
  * los apuntes del usuario al actualizar la app.
  */
 @Database(
-    entities  = [NoteEntity::class, NotePageEntity::class, FlashcardEntity::class, QuizResultEntity::class],
-    version   = 4,
+    entities  = [NoteEntity::class, NotePageEntity::class, FlashcardEntity::class, QuizResultEntity::class,
+                 NoteChunkEntity::class],
+    version   = 5,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -32,6 +35,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun notePageDao(): NotePageDao
 
     abstract fun studyDao(): StudyDao
+
+    abstract fun noteChunkDao(): NoteChunkDao
 
     companion object {
 
@@ -86,7 +91,23 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        // Sentencias copiadas de app/schemas/.../5.json. La tabla nace vacía:
+        // las notas se indexan la primera vez que el usuario hace una pregunta.
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `note_chunks` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `noteId` INTEGER NOT NULL, " +
+                        "`start` INTEGER NOT NULL, `end` INTEGER NOT NULL, " +
+                        "`embedding` BLOB NOT NULL, `sourceHash` TEXT NOT NULL, " +
+                        "FOREIGN KEY(`noteId`) REFERENCES `notes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_note_chunks_noteId` ON `note_chunks` (`noteId`)")
+            }
+        }
+
+        val ALL_MIGRATIONS: Array<Migration> =
+            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
         @Volatile
         private var INSTANCE: AppDatabase? = null

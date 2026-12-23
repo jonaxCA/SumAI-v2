@@ -36,6 +36,7 @@ class AppSettings private constructor(private val prefs: SharedPreferences) {
         const val KEY_FONT_SIZE = "font_size"            // 0 = pequeño, 1 = mediano, 2 = grande
         const val KEY_SUMMARY_LENGTH = "summary_length"  // ver SummaryPrompt.LENGTH_*
         const val KEY_THEME_MODE = "theme_mode"          // ThemeMode.name
+        const val KEY_ASK_ENABLED = "ask_enabled"        // aceptó enviar sus apuntes para hacer preguntas
 
         const val FONT_SMALL = 0
         const val FONT_MEDIUM = 1
@@ -67,6 +68,10 @@ class AppSettings private constructor(private val prefs: SharedPreferences) {
     private val _summaryLength = MutableStateFlow(prefs.getInt(KEY_SUMMARY_LENGTH, 1))
     val summaryLength: StateFlow<Int> = _summaryLength.asStateFlow()
 
+    private val _askEnabled = MutableStateFlow(prefs.getBoolean(KEY_ASK_ENABLED, false))
+    /** false hasta que el usuario acepta que sus apuntes se envíen a Gemini para responder preguntas. */
+    val askEnabled: StateFlow<Boolean> = _askEnabled.asStateFlow()
+
     val onboardingDone: Boolean get() = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
 
     /** MainActivity observa este valor y Compose anima el cambio de colores. */
@@ -83,6 +88,11 @@ class AppSettings private constructor(private val prefs: SharedPreferences) {
     fun setSummaryLength(index: Int) {
         prefs.edit { putInt(KEY_SUMMARY_LENGTH, index) }
         _summaryLength.value = index
+    }
+
+    fun enableAsk() {
+        prefs.edit { putBoolean(KEY_ASK_ENABLED, true) }
+        _askEnabled.value = true
     }
 
     fun setOnboardingDone() {

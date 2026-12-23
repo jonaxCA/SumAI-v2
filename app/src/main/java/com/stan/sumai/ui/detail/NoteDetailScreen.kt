@@ -9,6 +9,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,14 +62,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stan.sumai.R
+import com.stan.sumai.ask.QuoteLocator
 import com.stan.sumai.data.AppSettings
 import com.stan.sumai.data.NoteEntity
 import com.stan.sumai.data.NotePageEntity
@@ -89,6 +97,8 @@ private val detailDate = SimpleDateFormat("d 'de' MMMM, HH:mm", Locale.forLangua
 @Composable
 fun NoteDetailScreen(
     noteId: Long,
+    /** Frase citada en una respuesta: se resalta y la pantalla baja hasta ella. */
+    quote: String?,
     viewModel: NoteViewModel,
     studyViewModel: StudyViewModel,
     onBack: () -> Unit,
@@ -193,14 +203,7 @@ fun NoteDetailScreen(
 
                 Spacer(Modifier.height(20.dp))
                 if (current.content.isNotBlank()) {
-                    SelectionContainer {
-                        Text(
-                            current.content,
-                            style = MaterialTheme.typography.bodyLarge.let {
-                                it.copy(fontSize = it.fontSize * fontScale, lineHeight = it.lineHeight * fontScale)
-                            }
-                        )
-                    }
+                    NoteContent(current.content, quote, fontScale, scroll)
                 }
             }
 
@@ -268,6 +271,41 @@ fun NoteDetailScreen(
                 }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+}
+
+/** Texto del apunte. Si viene de una cita, resalta [quote] y baja una vez hasta ella. */
+@Composable
+private fun NoteContent(content: String, quote: String?, fontScale: Float, scroll: ScrollState) {
+    val highlight = MaterialTheme.colorScheme.secondaryContainer
+    val onHighlight = MaterialTheme.colorScheme.onSecondaryContainer
+    // Si el apunte cambió y la frase ya no está, se muestra sin resaltar.
+    val span = remember(content, quote) { quote?.let { QuoteLocator.find(content, it) } }
+    val text = remember(content, span, highlight, onHighlight) {
+        buildAnnotatedString {
+            append(content)
+            span?.let { addStyle(SpanStyle(background = highlight, color = onHighlight, fontWeight = FontWeight.SemiBold), it.start, it.end) }
+        }
+    }
+    // Alto de la frase dentro del contenido desplazable: posición del texto + línea.
+    var top by remember { mutableStateOf<Float?>(null) }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var shown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(span, top != null && layout != null) {
+        val line = layout?.takeIf { span != null && !shown }?.getBoundingBox(span!!.start) ?: return@LaunchedEffect
+        val offset = top ?: return@LaunchedEffect
+        // La frase queda a un tercio de la pantalla, con algo de contexto arriba.
+        scroll.animateScrollTo((offset + line.top - scroll.viewportSize / 3f).toInt().coerceAtLeast(0))
+        shown = true
+    }
+    SelectionContainer(Modifier.onPlaced { top = it.positionInParent().y }) {
+        Text(
+            text,
+            onTextLayout = { layout = it },
+            style = MaterialTheme.typography.bodyLarge.let {
+                it.copy(fontSize = it.fontSize * fontScale, lineHeight = it.lineHeight * fontScale)
+            }
         )
     }
 }
