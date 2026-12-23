@@ -69,29 +69,34 @@ todos tus apuntes, y la app te pide permiso antes.
 - **Datos que no se pierden.** Cinco versiones de la base con migraciones probadas, y escaneos que siguen en
   segundo plano aunque cierres la app.
 
+En violeta, lo que hace Gemini; todo lo demás pasa en el teléfono.
+
+**Cómo entra un apunte**
+
 ```mermaid
 flowchart TB
-    subgraph tel["En el teléfono"]
-        direction TB
-        escaneo["Hoja escaneada"] --> mlkit["ML Kit<br>lee el texto"]
-        mlkit -- "se lee bien" --> nota[("Apuntes<br>Room")]
-        escrito["Apunte escrito"] --> nota
-        nota --> indice["Fragmentos y vectores"]
-        pregunta["Pregunta"] --> busqueda["Búsqueda híbrida<br>coseno + BM25"]
-        indice --> busqueda
-        verifica["Comprueba cada cita<br>contra el apunte"] --> respuesta["Respuesta con citas"]
-    end
-    subgraph gem["Google Gemini"]
-        direction TB
-        vision["Lee letra a mano"]
-        emb["Embeddings"]
-        genera["Resumen, tarjetas y quiz"]
-        responde["Responde en JSON<br>con frases literales"]
-    end
-    mlkit -- "no se lee bien" --> vision --> nota
-    nota <--> genera
-    indice <--> emb
-    busqueda -- "6 mejores fragmentos" --> responde --> verifica
+    hoja["Hoja escaneada"] --> mlkit["ML Kit lee el texto"]
+    mlkit -- "no se lee bien" --> vision["Gemini lee la letra a mano"]
+    mlkit -- "se lee bien" --> nota[("Apuntes")]
+    vision --> nota
+    escrito["Apunte escrito"] --> nota
+    nota --> genera["Gemini crea resumen, tarjetas y quiz"]
+    classDef gemini fill:#6B4EE6,stroke:#6B4EE6,color:#FFFFFF
+    class vision,genera gemini
+```
+
+**Cómo se responde una pregunta**
+
+```mermaid
+flowchart TB
+    pregunta["Pregunta"] --> vectores["Gemini calcula los vectores"]
+    apuntes[("Apuntes")] --> vectores
+    vectores --> busqueda["Búsqueda híbrida: coseno + BM25"]
+    busqueda -- "6 mejores fragmentos" --> responde["Gemini responde y copia frases"]
+    responde --> verifica["Comprueba cada frase en el apunte"]
+    verifica --> respuesta["Respuesta con citas"]
+    classDef gemini fill:#6B4EE6,stroke:#6B4EE6,color:#FFFFFF
+    class vectores,responde gemini
 ```
 
 ## Funciones
