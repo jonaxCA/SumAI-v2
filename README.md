@@ -1,12 +1,103 @@
-# SumAI
+<p align="center">
+  <img src="docs/img/logo.png" width="112" alt="Logo de SumAI: una letra sigma con un destello">
+</p>
 
-[![Android CI](https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml/badge.svg)](https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml)
+<h1 align="center">SumAI</h1>
 
-App de Android para estudiantes: escribes o **escaneas** tus apuntes, impresos o a mano, generas un
-resumen con IA (Google Gemini) y **estudias** con flashcards de repaso espaciado y quizzes creados a
-partir de cada apunte. También puedes **preguntarles a tus apuntes**: la respuesta cita la frase original.
-Todo vive en el teléfono; el texto solo sale a Gemini cuando pides un resumen, tarjetas, un quiz o una
-respuesta, y las imágenes solo cuando hace falta leer letra a mano.
+<p align="center">
+  Escanea tus apuntes, resúmelos, estúdialos y hazles preguntas.<br>
+  App de Android con Kotlin, Jetpack Compose y Google Gemini.
+</p>
+
+<p align="center">
+  <a href="https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml"><img src="https://github.com/jonaxCA/SumAI-v2/actions/workflows/android.yml/badge.svg" alt="Android CI"></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/demo.gif" width="300" alt="Se escribe una pregunta, la app responde con dos citas y, al tocar una, abre el apunte con la frase resaltada">
+</p>
+
+<p align="center">
+  <sub>Una pregunta con respuesta citada. Los apuntes son de ejemplo; el tecleo y la espera están acelerados.</sub>
+</p>
+
+SumAI es para estudiantes. Escribes o **escaneas** tus apuntes, impresos o a mano; generas un resumen con
+IA; **estudias** con tarjetas de repaso espaciado y quizzes creados a partir de cada apunte, y les
+**haces preguntas**: la respuesta cita la frase original.
+
+Todo vive en el teléfono. El texto solo sale a Gemini cuando pides un resumen, tarjetas, un quiz o una
+respuesta, y las imágenes solo cuando hace falta leer letra a mano. La primera pregunta envía el texto de
+todos tus apuntes, y la app te pide permiso antes.
+
+## Capturas
+
+<table>
+<tr>
+<td align="center"><img src="docs/img/lista.png" width="200" alt="Lista de apuntes con el repaso de hoy, tema claro"></td>
+<td align="center"><img src="docs/img/escaneo.png" width="200" alt="Apunte escaneado a mano, con su texto y la foto de la hoja"></td>
+<td align="center"><img src="docs/img/quiz.png" width="200" alt="Pregunta de opción múltiple contestada, con su explicación"></td>
+<td align="center"><img src="docs/img/cita.png" width="200" alt="Apunte abierto en la frase que cita la respuesta"></td>
+</tr>
+<tr>
+<td align="center">Lista y repaso de hoy</td>
+<td align="center">Hoja escaneada a mano</td>
+<td align="center">Quiz con explicación</td>
+<td align="center">Cita resaltada en el apunte</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/lista-oscuro.png" width="200" alt="Lista de apuntes, tema oscuro"></td>
+<td align="center"><img src="docs/img/estudiar-oscuro.png" width="200" alt="Resumen con IA y sección Estudiar, tema oscuro"></td>
+<td align="center"><img src="docs/img/repaso-oscuro.png" width="200" alt="Tarjeta de repaso volteada con los cuatro botones de SM-2, tema oscuro"></td>
+<td align="center"><img src="docs/img/pregunta-oscuro.png" width="200" alt="Respuesta con dos citas de los apuntes, tema oscuro"></td>
+</tr>
+<tr>
+<td align="center">Tema oscuro</td>
+<td align="center">Resumen y estudio</td>
+<td align="center">Repaso espaciado (SM-2)</td>
+<td align="center">Respuesta con citas</td>
+</tr>
+</table>
+
+## Lo más interesante por dentro
+
+- **Citas que se comprueban.** Gemini debe copiar la frase en la que se apoya, y la app verifica que esa
+  frase exista en el apunte. Las citas inventadas se descartan.
+- **Búsqueda híbrida en el teléfono.** Combina significado (embeddings) y palabras exactas (BM25) con
+  Reciprocal Rank Fusion, sin una base vectorial externa.
+- **OCR que cuida la privacidad.** En modo automático, ML Kit lee en el teléfono y solo las páginas que no
+  entiende pasan a Gemini.
+- **Datos que no se pierden.** Cinco versiones de la base con migraciones probadas, y escaneos que siguen en
+  segundo plano aunque cierres la app.
+
+En violeta, lo que hace Gemini; todo lo demás pasa en el teléfono.
+
+**Cómo entra un apunte**
+
+```mermaid
+flowchart TB
+    hoja["Hoja escaneada"] --> mlkit["ML Kit lee el texto"]
+    mlkit -- "no se lee bien" --> vision["Gemini lee la letra a mano"]
+    mlkit -- "se lee bien" --> nota[("Apuntes")]
+    vision --> nota
+    escrito["Apunte escrito"] --> nota
+    nota --> genera["Gemini crea resumen, tarjetas y quiz"]
+    classDef gemini fill:#6B4EE6,stroke:#6B4EE6,color:#FFFFFF
+    class vision,genera gemini
+```
+
+**Cómo se responde una pregunta**
+
+```mermaid
+flowchart TB
+    pregunta["Pregunta"] --> vectores["Gemini calcula los vectores"]
+    apuntes[("Apuntes")] --> vectores
+    vectores --> busqueda["Búsqueda híbrida: coseno + BM25"]
+    busqueda -- "6 mejores fragmentos" --> responde["Gemini responde y copia frases"]
+    responde --> verifica["Comprueba cada frase en el apunte"]
+    verifica --> respuesta["Respuesta con citas"]
+    classDef gemini fill:#6B4EE6,stroke:#6B4EE6,color:#FFFFFF
+    class vectores,responde gemini
+```
 
 ## Funciones
 
@@ -169,10 +260,11 @@ app no usa `fallbackToDestructiveMigration`, que borraría los apuntes del usuar
 
 ## Roadmap
 
-- ~~**Captura por cámara (OCR)**~~ — hecho en la fase 1 (ver Funciones).
 - **Ajustar el modo automático** con apuntes reales: los umbrales de `OcrDecision` son un punto de
   partida.
-- ~~**Estudio:** flashcards con repaso espaciado y quiz~~ — hecho en la fase 2 (ver Funciones).
 - **Recordatorio diario** opcional cuando haya tarjetas para repasar.
-- ~~**Preguntas sobre tus apuntes** con búsqueda semántica y citas~~ — hecho en la fase 3 (ver Funciones).
 - **Backend propio** para la API key y respuestas en streaming.
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Jonathan Correa
