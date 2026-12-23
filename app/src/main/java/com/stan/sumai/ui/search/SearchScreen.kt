@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.stan.sumai.R
+import com.stan.sumai.ui.components.AskRow
 import com.stan.sumai.ui.components.BrandIllustration
 import com.stan.sumai.ui.notes.NoteCard
 import com.stan.sumai.ui.notes.TextMatch
@@ -57,7 +58,12 @@ import com.stan.sumai.viewmodel.NoteViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(viewModel: NoteViewModel, onBack: () -> Unit, onOpenNote: (Long) -> Unit) {
+fun SearchScreen(
+    viewModel: NoteViewModel,
+    onBack: () -> Unit,
+    onOpenNote: (Long) -> Unit,
+    onAsk: (String) -> Unit,
+) {
     val notes by viewModel.allNotes.observeAsState(emptyList())
     var query by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
@@ -117,7 +123,9 @@ fun SearchScreen(viewModel: NoteViewModel, onBack: () -> Unit, onOpenNote: (Long
         ) { s ->
             when (s) {
                 0 -> Message(stringResource(R.string.search_initial_title), stringResource(R.string.search_initial_subtitle))
-                1 -> Message(stringResource(R.string.search_empty_title), stringResource(R.string.search_empty_subtitle, query.trim()))
+                1 -> Message(stringResource(R.string.search_empty_title), stringResource(R.string.search_empty_subtitle, query.trim())) {
+                    AskRow(stringResource(R.string.ask_entry_query, query.trim()), onClick = { keyboard?.hide(); onAsk(query.trim()) })
+                }
                 else -> LazyColumn(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -130,6 +138,9 @@ fun SearchScreen(viewModel: NoteViewModel, onBack: () -> Unit, onOpenNote: (Long
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
                         )
+                    }
+                    item(key = "ask") {
+                        AskRow(stringResource(R.string.ask_entry_query, query.trim()), onClick = { keyboard?.hide(); onAsk(query.trim()) })
                     }
                     items(results, key = { it.id }) { note ->
                         NoteCard(
@@ -146,7 +157,7 @@ fun SearchScreen(viewModel: NoteViewModel, onBack: () -> Unit, onOpenNote: (Long
 }
 
 @Composable
-private fun Message(title: String, subtitle: String) {
+private fun Message(title: String, subtitle: String, action: @Composable () -> Unit = {}) {
     Column(
         Modifier.fillMaxSize().padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -162,6 +173,8 @@ private fun Message(title: String, subtitle: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(80.dp))
+        Spacer(Modifier.height(24.dp))
+        action()
+        Spacer(Modifier.height(56.dp))
     }
 }

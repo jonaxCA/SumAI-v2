@@ -133,8 +133,8 @@
     <string name="settings_version">Versión</string>
     <string name="settings_privacy">Privacidad</string>
     <string name="settings_about">Acerca de SumAI</string>
-    <string name="about_message">SumAI es una aplicación para estudiantes que combina apuntes, escaneo con OCR, resúmenes, flashcards y quizzes generados con inteligencia artificial.\n\nDesarrollada como proyecto académico.</string>
-    <string name="privacy_message">SumAI guarda tus apuntes, las páginas escaneadas, tus tarjetas y tus resultados localmente en tu dispositivo. El texto de un apunte se envía a Google Gemini solo cuando pides un resumen, tarjetas o un quiz. Las imágenes escaneadas se envían a Gemini solo en el modo «a mano», o en el modo automático cuando el teléfono no logra leer la página; en el modo «impreso» nunca salen del dispositivo. Todo envío se rige por los términos de uso de Google.</string>
+    <string name="about_message">SumAI es una aplicación para estudiantes que combina apuntes, escaneo con OCR, resúmenes, flashcards, quizzes y respuestas con citas generados con inteligencia artificial.\n\nDesarrollada como proyecto académico.</string>
+    <string name="privacy_message">SumAI guarda tus apuntes, las páginas escaneadas, tus tarjetas y tus resultados localmente en tu dispositivo. El texto de un apunte se envía a Google Gemini solo cuando pides un resumen, tarjetas o un quiz. Si activas las preguntas, el texto de todos tus apuntes se envía a Gemini al hacer la primera, y después solo el de los nuevos o editados, junto con cada pregunta y los fragmentos relacionados. Las imágenes escaneadas se envían a Gemini solo en el modo «a mano», o en el modo automático cuando el teléfono no logra leer la página; en el modo «impreso» nunca salen del dispositivo. Todo envío se rige por los términos de uso de Google.</string>
 
     <!-- Estudio: sección en el detalle -->
     <string name="study_section">Estudiar</string>
@@ -211,4 +211,25 @@
     <string name="quiz_retry">Otro quiz</string>
     <string name="quiz_history">Intentos recientes</string>
     <string name="action_retry">Reintentar</string>
+
+    <!-- Preguntas sobre los apuntes -->
+    <string name="ask_title">Preguntar</string>
+    <string name="ask_entry">Pregúntales a tus apuntes</string>
+    <string name="ask_entry_query">Preguntar a tus apuntes: «%1$s»</string>
+    <string name="ask_hint">Escribe tu pregunta</string>
+    <string name="ask_send">Enviar pregunta</string>
+    <string name="ask_consent_title">Respuestas con citas de tus apuntes</string>
+    <string name="ask_consent_body">Para encontrar la respuesta, SumAI envía a Google Gemini el texto de todos tus apuntes una vez, y después solo los nuevos o editados. Eso ocurre únicamente cuando haces una pregunta. El índice que resulta se guarda en tu teléfono.</string>
+    <string name="ask_consent_accept">Aceptar y activar</string>
+    <string name="ask_empty_title">¿Qué quieres saber?</string>
+    <string name="ask_empty_body">La respuesta sale solo de tus apuntes y cita la frase original. Cada pregunta se responde por separado.</string>
+    <string name="ask_suggestion">¿Qué es lo más importante de «%1$s»?</string>
+    <string name="ask_stage_indexing">Leyendo tus apuntes: %1$d de %2$d…</string>
+    <string name="ask_stage_searching">Buscando en tus apuntes…</string>
+    <string name="ask_stage_answering">Escribiendo la respuesta…</string>
+    <string name="ask_not_found_title">No está en tus apuntes</string>
+    <string name="ask_not_found_body">No encontré una frase en tus apuntes que responda esto. Prueba con otras palabras o agrega un apunte del tema.</string>
+    <string name="ask_uncited">(sin cita comprobada)</string>
+    <string name="ask_sources">En tus apuntes</string>
+    <string name="ask_quote">«%1$s»</string>
 </resources>

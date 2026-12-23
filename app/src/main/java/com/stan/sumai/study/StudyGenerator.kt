@@ -2,6 +2,7 @@ package com.stan.sumai.study
 
 import com.stan.sumai.network.Content
 import com.stan.sumai.network.GeminiApiService
+import com.stan.sumai.network.GeminiErrors
 import com.stan.sumai.network.GeminiRequest
 import com.stan.sumai.network.GenerationConfig
 import com.stan.sumai.network.Part
@@ -40,17 +41,10 @@ class StudyGenerator(private val service: GeminiApiService) {
         val response = try {
             service.generateContent(request)
         } catch (e: IOException) {
-            throw StudyException("Sin conexión con Gemini. Revisa tu internet.")
+            throw StudyException(GeminiErrors.NO_CONNECTION)
         }
         if (!response.isSuccessful) {
-            throw StudyException(
-                when (response.code()) {
-                    429 -> "Llegaste al límite de peticiones de Gemini. Espera un minuto."
-                    400, 403 -> "Gemini rechazó la petición. Revisa la API key."
-                    in 500..599 -> "Gemini no está disponible ahora. Intenta más tarde."
-                    else -> "Error ${response.code()} de Gemini."
-                }
-            )
+            throw StudyException(GeminiErrors.message(response.code()))
         }
         return response.body()?.candidates?.firstOrNull()?.content?.parts?.firstNotNullOfOrNull { it.text }
             ?: throw StudyException("Gemini no devolvió respuesta.")

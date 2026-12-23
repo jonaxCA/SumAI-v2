@@ -1,5 +1,6 @@
 package com.stan.sumai.ui
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -15,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.stan.sumai.data.AppSettings
+import com.stan.sumai.ui.ask.AskScreen
 import com.stan.sumai.ui.detail.NoteDetailScreen
 import com.stan.sumai.ui.editor.NoteEditorScreen
 import com.stan.sumai.ui.notes.NotesListScreen
@@ -24,6 +26,7 @@ import com.stan.sumai.ui.settings.SettingsScreen
 import com.stan.sumai.ui.study.CardsScreen
 import com.stan.sumai.ui.study.QuizScreen
 import com.stan.sumai.ui.study.ReviewScreen
+import com.stan.sumai.viewmodel.AskViewModel
 import com.stan.sumai.viewmodel.NoteViewModel
 import com.stan.sumai.viewmodel.StudyViewModel
 
@@ -32,12 +35,15 @@ private object Routes {
     const val LIST = "list"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
-    const val DETAIL = "detail/{noteId}"
+    const val DETAIL = "detail/{noteId}?quote={quote}"
+    const val ASK = "ask?question={question}"
     const val EDITOR = "editor?noteId={noteId}"
     const val CARDS = "cards/{noteId}"
     const val REVIEW = "review?noteId={noteId}"
     const val QUIZ = "quiz/{noteId}"
-    fun detail(id: Long) = "detail/$id"
+    /** Con [quote], el detalle resalta esa frase (al abrir una cita). */
+    fun detail(id: Long, quote: String? = null) = "detail/$id" + if (quote == null) "" else "?quote=${Uri.encode(quote)}"
+    fun ask(question: String = "") = "ask?question=${Uri.encode(question)}"
     fun editor(id: Long? = null) = if (id == null) "editor" else "editor?noteId=$id"
     fun cards(id: Long) = "cards/$id"
     /** Sin [id]: repaso de hoy de todos los apuntes. */
@@ -80,6 +86,7 @@ fun SumAINavHost() {
                 onSearch = { nav.navigate(Routes.SEARCH) },
                 onSettings = { nav.navigate(Routes.SETTINGS) },
                 onReviewToday = { nav.navigate(Routes.review()) },
+                onAsk = { nav.navigate(Routes.ask()) },
             )
         }
         composable(Routes.SEARCH) {
@@ -87,15 +94,31 @@ fun SumAINavHost() {
                 viewModel = viewModel<NoteViewModel>(),
                 onBack = { nav.popBackStack() },
                 onOpenNote = { nav.navigate(Routes.detail(it)) },
+                onAsk = { nav.navigate(Routes.ask(it)) },
+            )
+        }
+        composable(Routes.ASK, arguments = listOf(navArgument("question") { type = NavType.StringType; defaultValue = "" })) { entry ->
+            AskScreen(
+                viewModel = viewModel<AskViewModel>(),
+                initialQuestion = entry.arguments?.getString("question").orEmpty(),
+                onBack = { nav.popBackStack() },
+                onOpenCitation = { nav.navigate(Routes.detail(it.noteId, it.quote)) },
             )
         }
         composable(Routes.SETTINGS) {
             SettingsScreen(onBack = { nav.popBackStack() })
         }
-        composable(Routes.DETAIL, arguments = listOf(navArgument("noteId") { type = NavType.LongType })) { entry ->
+        composable(
+            Routes.DETAIL,
+            arguments = listOf(
+                navArgument("noteId") { type = NavType.LongType },
+                navArgument("quote") { type = NavType.StringType; nullable = true; defaultValue = null }
+            )
+        ) { entry ->
             val id = entry.arguments?.getLong("noteId") ?: return@composable
             NoteDetailScreen(
                 noteId = id,
+                quote = entry.arguments?.getString("quote"),
                 viewModel = viewModel<NoteViewModel>(),
                 studyViewModel = viewModel<StudyViewModel>(),
                 onBack = { nav.popBackStack() },

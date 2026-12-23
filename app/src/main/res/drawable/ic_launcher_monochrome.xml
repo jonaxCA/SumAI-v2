@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo en un solo color para los íconos temáticos de Android 13+: el sistema lo tiñe. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path
+        android:pathData="M62,37.5L34,37.5L49.5,54L34,70.5L62,70.5"
+        android:strokeColor="#FFFFFF" android:strokeWidth="8"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68.5,44Q70.1,52.4 78.5,54Q70.1,55.6 68.5,64Q66.9,55.6 58.5,54Q66.9,52.4 68.5,44Z" />
+</vector>
